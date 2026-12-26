@@ -1,6 +1,6 @@
 # Pricing Strategy Studio
 
-[![Build and browser tests](https://github.com/ugur10/pricing-strategy-sandbox/actions/workflows/price-simulator.yml/badge.svg?branch=main)](https://github.com/ugur10/pricing-strategy-sandbox/actions/workflows/price-simulator.yml)
+[![Build and browser tests](https://github.com/ugur10/pricing-strategy-studio/actions/workflows/price-simulator.yml/badge.svg?branch=main)](https://github.com/ugur10/pricing-strategy-studio/actions/workflows/price-simulator.yml)
 
 **If you raise the monthly price from $20 to $25, how many signups can you afford to lose?**
 
@@ -17,7 +17,7 @@ At 1,000 visitors a month and a 5% conversion rate, 50 new subscribers bring in 
 Install [Go 1.24+](https://go.dev/dl/), GNU Make 4+ and curl. On macOS, use `gmake` if the system Make is older than version 4.
 
 ```sh
-git clone https://github.com/ugur10/pricing-strategy-sandbox.git pricing-strategy-studio
+git clone https://github.com/ugur10/pricing-strategy-studio.git pricing-strategy-studio
 cd pricing-strategy-studio
 make build
 ./price-simulator
@@ -44,4 +44,4 @@ Run `make test` for model and HTTP tests. GitHub Actions also checks desktop and
 ## Related projects
 
 - [Sales Forecasting Studio](https://github.com/ugur10/monte-carlo-simulator) estimates the odds of reaching a sales target across a pipeline of deals.
-- [Archived Svelte version](https://github.com/ugur10/pricing-strategy-sandbox/tree/archive/svelte) contains the earlier multi-tier pricing model.
+- [Archived Svelte version](https://github.com/ugur10/pricing-strategy-studio/tree/archive/svelte) contains the earlier multi-tier pricing model.
