@@ -1,0 +1,50 @@
+name: Price simulator
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.x'
+          cache: false
+      - run: make build
+      - run: go vet ./...
+      - name: Check live updates, layout and form fallback in Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/check"
+          source "$RUNNER_TEMP/check/bin/activate"
+          pip install -q playwright==1.55.0
+          ./price-simulator &
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ | grep 'Break-even conversion'
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright, expect
+          with sync_playwright() as p:
+              browser = p.chromium.launch(channel="chrome")
+              for width in (390, 1280):
+                  page = browser.new_page(viewport={"width":width,"height":880})
+                  page.on("pageerror", lambda e: print(e))
+                  page.goto("http://127.0.0.1:8080/")
+                  expect(page.locator(".hero")).to_have_text("4%")
+                  assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                  page.locator('[name=proposed]').fill("40")
+                  expect(page.locator(".hero")).to_have_text("2.5%")
+                  expect(page.locator(".delta")).to_have_text("$800.00 more per month")
+                  page.locator('[name=expected]').fill("")
+                  expect(page.locator(".chart")).to_have_count(0)
+                  page.locator('[name=proposed]').fill("0")
+                  expect(page.locator("#answer")).to_contain_text("Enter a proposed price")
+                  page.close()
+              page = browser.new_page(java_script_enabled=False)
+              page.goto("http://127.0.0.1:8080/")
+              page.locator('[name=proposed]').fill("10")
+              page.locator("button").click()
+              expect(page.locator(".hero")).to_have_text("10%")
+              browser.close()
+          PY
