@@ -1,4 +1,4 @@
-name: Price simulator
+name: Pricing Strategy Studio
 on:
   pull_request:
   push:

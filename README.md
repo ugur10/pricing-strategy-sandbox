@@ -1,17 +1,47 @@
-# Price simulator
+# Pricing Strategy Studio
 
-Compare two monthly prices at constant traffic. Start with the current conversion rate, then adjust the expected rate to see how new monthly recurring revenue changes. Clear the expected rate to focus on the break-even threshold.
+[![Build and browser tests](https://github.com/ugur10/pricing-strategy-sandbox/actions/workflows/price-simulator.yml/badge.svg?branch=main)](https://github.com/ugur10/pricing-strategy-sandbox/actions/workflows/price-simulator.yml)
 
-## Run
+**If you raise the monthly price from $20 to $25, how many signups can you afford to lose?**
 
-Use Go 1.24+, GNU Make 4 and curl. From this directory run `make build` and then `./price-simulator`. Open http://127.0.0.1:8080. Set `ADDR` to change the listen address.
+At 1,000 visitors a month and a 5% conversion rate, 50 new subscribers bring in $1,000 in new monthly recurring revenue. At $25, you need 40 signups to match it. That gives you room to lose **10 signups**, or **one percentage point of conversion**.
 
-The build downloads the pinned Datastar browser bundle, generates templ views, resolves Go modules and runs the tests. The binary embeds all browser assets. There is no database or Node.js build step.
+| Scenario | Monthly price | Conversion | New subscribers | New MRR |
+| --- | ---: | ---: | ---: | ---: |
+| Current | $20 | 5% | 50 | $1,000 |
+| Break-even | $25 | 4% | 40 | $1,000 |
+| Proposed | $25 | 4.5% | 45 | **$1,125** |
 
-## Check the model
+## Quick start
 
-At $20 with 5% conversion, 1,000 visitors add $1,000 in monthly recurring revenue. At $25, 4% conversion matches that amount. At 4.5%, the proposed plan adds $1,125.
+Install [Go 1.24+](https://go.dev/dl/), GNU Make 4+ and curl. On macOS, use `gmake` if the system Make is older than version 4.
 
-Break-even conversion equals current conversion times current price divided by proposed price. Results assume a single plan and equal traffic. They exclude renewals, churn, acquisition costs and taxes. The expected conversion is a user estimate.
+```sh
+git clone https://github.com/ugur10/pricing-strategy-sandbox.git pricing-strategy-studio
+cd pricing-strategy-studio
+make build
+./price-simulator
+```
 
-The original multi-tier Svelte sandbox is preserved on [archive/svelte](https://github.com/ugur10/pricing-strategy-sandbox/tree/archive/svelte).
+Open **[Pricing Strategy Studio](http://127.0.0.1:8080)**. The executable embeds the browser assets. Set `ADDR` to change the listen address.
+
+## Test a price change
+
+1. Enter your current price and conversion rate.
+2. Change the proposed price to see the conversion rate needed to hold new MRR steady.
+3. Enter an estimated conversion rate and monthly visitor count to compare revenue. Clear the estimate to focus on break-even alone.
+
+The calculation divides current price by proposed price and multiplies by current conversion. A result above 100% means the proposed price cannot match revenue at the same traffic level.
+
+This model covers one monthly plan and new subscriptions. You supply the expected conversion rate. Churn, renewals, costs and taxes are outside the calculation.
+
+## Engineering
+
+[Go model](model.go) · [Chi server](main.go) · [templ and Datastar UI](view.templ) · [Tests](model_test.go) · [Cloud checks](.github/workflows/price-simulator.yml)
+
+Run `make test` for model and HTTP tests. GitHub Actions also checks desktop and mobile layouts, live updates and form submission with JavaScript disabled.
+
+## Related projects
+
+- [Sales Forecasting Studio](https://github.com/ugur10/monte-carlo-simulator) estimates the odds of reaching a sales target across a pipeline of deals.
+- [Archived Svelte version](https://github.com/ugur10/pricing-strategy-sandbox/tree/archive/svelte) contains the earlier multi-tier pricing model.
