@@ -1,0 +1,81 @@
+package main
+
+templ field(key, title, unit, value string) {
+    <label>
+        { title }
+        <span class="input">
+            <input type="text" name={ key } value={ value } data-bind={ key } inputmode="decimal" maxlength="16" autocomplete="off"/>
+            <span>{ unit }</span>
+        </span>
+    </label>
+}
+
+templ bar(title, amount, width string) {
+    <div class="row"><span>{ title }</span><strong>{ amount }</strong></div>
+    <meter min="0" max="100" value={ width } aria-label={ title + " revenue relative to higher result" }>{ width }%</meter>
+}
+
+templ answer(o Result) {
+    <section id="answer" aria-live="polite" aria-atomic="true">
+        if o.Error!="" {
+            <h2>Check your inputs</h2>
+            <p>{ o.Error }</p>
+        } else {
+            <h2>Break-even conversion</h2>
+            <strong class="hero">{ o.Threshold }</strong>
+            <p>{ o.Note }</p>
+            if o.Forecast {
+                <div class="chart">
+                    <h2>New monthly recurring revenue</h2>
+                    @bar("Current",o.Before,o.Width)
+                    @bar("Proposed",o.After,o.NewWidth)
+                    <p class="delta">{ o.Change } per month</p>
+                </div>
+            }
+        }
+    </section>
+}
+
+var live = templ.Attributes{"data-on:input__debounce.240ms":"@post('/preview')"}
+
+templ page(i Input) {
+    <!DOCTYPE html>
+    <html lang="en">
+        <head>
+            <meta charset="utf-8"/>
+            <meta name="viewport" content="width=device-width, initial-scale=1"/>
+            <title>Price simulator</title>
+            <link rel="stylesheet" href="/style.css"/>
+            <script type="module" src="/datastar.js"></script>
+        </head>
+        <body>
+            <main>
+                <header><strong>Price simulator</strong><a href="/">Reset example</a></header>
+                <h1>What if you changed your price?</h1>
+                <p>Find the conversion rate that keeps new subscription revenue steady.</p>
+                <div class="layout">
+                    <form method="post" action="/" { live... }>
+                        <div class="pair">
+                            @field("current","Current price","$/mo",i.Current)
+                            @field("proposed","Proposed price","$/mo",i.Proposed)
+                        </div>
+                        @field("rate","Current conversion","%",i.Rate)
+                        <details open>
+                            <summary>Revenue forecast</summary>
+                            @field("expected","Expected conversion","%",i.Expected)
+                            @field("visitors","Monthly visitors","visits",i.Visitors)
+                            <small>Clear expected conversion to see only the break-even point.</small>
+                        </details>
+                        <button type="submit">Calculate</button>
+                    </form>
+                    @answer(calculate(i))
+                </div>
+                <details class="method">
+                    <summary>How the numbers work</summary>
+                    <p>Break-even conversion equals current conversion times current price divided by proposed price. Rates are rounded to four decimal places.</p>
+                    <p>Each forecast multiplies monthly visitors by conversion and monthly price. Conversion is your estimate. Both scenarios use the same traffic and exclude existing subscribers, churn, taxes and costs.</p>
+                </details>
+            </main>
+        </body>
+    </html>
+}
