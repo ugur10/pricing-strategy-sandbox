@@ -1,15 +1,13 @@
 name: Price simulator
 on:
   pull_request:
-    paths: ['simulator/**', '.github/workflows/price-simulator.yml']
+  push:
+    branches: [main]
 permissions:
   contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: simulator
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
