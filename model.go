@@ -12,7 +12,9 @@ type Input struct{ Current, Proposed, Rate, Expected, Visitors string }
 
 var sample = Input{"20", "25", "5", "4.5", "1000"}
 
+type level struct{ Price, Rate, Count, Value string }
 type Result struct {
+	Options                                                                       [5]level
 	Error, Threshold, Note, Before, After, Change, Width, NewWidth                string
 	CurrentPrice, ProposedPrice, CurrentSignups, ProposedSignups, RequiredSignups string
 	Buffer, Direction                                                             string
@@ -102,7 +104,34 @@ func marginNote(whole, needed, visits uint64) string {
 		return "You need every whole signup in the forecast to match current revenue."
 	}
 }
+
+// Every alternative is evaluated against the original plan.
+// Keep as an array so a result is still comparable and needs no shared state.
 func calculate(i Input) Result {
+	out := evaluate(i)
+	if out.Error != "" || !out.Forecast {
+		return out
+	}
+	base, _ := fixed(i.Proposed, 2, 100_000_000)
+	var last uint64
+	for idx, pct := range []uint64{80, 90, 100, 110, 120} {
+		price := rounded(base, pct, 100)
+		if price == 0 || price == last || price > 100_000_000 {
+			continue
+		}
+		last = price
+		alt := i
+		alt.Proposed = fmt.Sprintf("%d.%02d", price/100, price%100)
+		r := evaluate(alt)
+		count := r.RequiredSignups
+		if !r.Possible {
+			count = "Unreachable"
+		}
+		out.Options[idx] = level{r.ProposedPrice, r.Threshold, count, alt.Proposed}
+	}
+	return out
+}
+func evaluate(i Input) Result {
 	a, ok := fixed(i.Current, 2, 100_000_000)
 	if !ok || a == 0 {
 		return Result{Error: "Enter a current price from $0.01 to $1,000,000."}

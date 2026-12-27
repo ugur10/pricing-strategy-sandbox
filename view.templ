@@ -32,6 +32,18 @@ templ answer(o Result) {
                     <meter class="proposal" min="0" max="100" value={ o.NewWidth } aria-label="Proposed revenue relative to the higher amount"></meter>
                     <div class="verdict"><strong class="delta">{ o.Change } per month</strong><p>{ o.Buffer }</p></div>
                 </div>
+                <details class="ladder" id="alternatives">
+                    <summary>Compare nearby prices</summary>
+                    <p>Each price must match today’s new revenue at the same traffic. Select a row to test it.</p>
+                    <div class="ladderRow"><span>Price</span><span>Break-even</span><span>Signups needed</span></div>
+                    for _, row := range o.Options {
+                        if row.Price != "" {
+                            <button class="ladderRow" type="button" data-price={ row.Value }>
+                                <strong>{ row.Price }</strong><span>{ row.Rate }</span><span>{ row.Count }</span>
+                            </button>
+                        }
+                    }
+                </details>
             } else {
                 <p class="hint">Add a conversion estimate to compare monthly signups and revenue.</p>
             }
@@ -43,6 +55,7 @@ templ page(i Input) {
     <!DOCTYPE html>
     <html lang="en">
         <head>
+            <noscript><style>.ladder{display:none}</style></noscript>
             <meta charset="utf-8"/>
             <meta name="viewport" content="width=device-width, initial-scale=1"/>
             <title>Pricing Strategy Studio</title>
@@ -59,6 +72,7 @@ templ page(i Input) {
                     <div><h1>Test a price change</h1><p>Compare new subscriptions at the same monthly traffic.</p></div>
                     <div class="tools enhanced" hidden><a href="#archive" id="count">Saved prices</a><button class="primary" id="save" disabled>Save scenario</button></div>
                 </div>
+                <a class="glance enhanced" href="#answer" hidden><b></b><span></span></a>
                 <div class="layout">
                     <form method="post" action="/" id="assumptions">
                         <div class="formHead"><h2>Monthly plan</h2><span id="status" role="status"></span></div>

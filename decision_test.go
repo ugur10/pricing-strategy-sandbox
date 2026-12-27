@@ -71,3 +71,18 @@ func TestExactRevenueAtLimits(t *testing.T) {
 		t.Errorf("half cent: %+v", r)
 	}
 }
+
+func TestPriceOptions(t *testing.T) {
+	result := calculate(sample)
+	for idx, want := range []string{"50", "45", "40", "37", "34"} {
+		if result.Options[idx].Count != want {
+			t.Fatal(result.Options)
+		}
+	}
+	if result.Options[2].Rate != result.Threshold {
+		t.Fatal("central option differs from main result")
+	}
+	if calculate(Input{"1", "0.01", "5", "5", "1000"}).Options[0].Count != "Unreachable" {
+		t.Fatal("unreachable option")
+	}
+}

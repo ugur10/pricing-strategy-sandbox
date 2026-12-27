@@ -33,7 +33,7 @@ function updateScale(adjustMax=true){
   const tick=$('#tick')
   tick.hidden=!(threshold>=0&&threshold<=Number(scrub.max))
   if(!tick.hidden)tick.style.left=(100*threshold/Number(scrub.max))+'%'
-  $('.ticks span:nth-child(2)').textContent=tick.hidden?'': 'Break-even '+Number(threshold.toFixed(4))+'%'
+  $('.ticks span:nth-child(2)').textContent=tick.hidden?'': 'Break-even '+(threshold>0&&threshold<0.0001?'<0.0001':Number(threshold.toFixed(4)))+'%'
   $('#limit').textContent=scrub.max+'%'
 }
 function update(fromSlider=false){
@@ -44,6 +44,7 @@ function update(fromSlider=false){
   request?.abort()
   clearTimeout(debounce)
   $('#save').disabled=true
+  $('#print').disabled=true
   $('#answer').setAttribute('aria-busy','true')
   const status=$('#status')
   status.textContent='Updating…'
@@ -59,9 +60,23 @@ function update(fromSlider=false){
       }
       if(id!==generation)return
       if(!html.includes('id="answer"'))throw Error()
+      const wasOpen=$('#alternatives')?.open
       $('#answer').outerHTML=html
+      if(wasOpen && $('#alternatives'))$('#alternatives').open=true
+      $('.glance b').textContent=$('.hero')?'Break-even '+$('.hero').textContent:'Check inputs'
+      $('.glance span').textContent=$('.delta')?.textContent || 'See details ↓'
+      for(const row of document.querySelectorAll('[data-price]')){
+        row.setAttribute('aria-pressed',numeric(row.dataset.price)===numeric(inputs.proposed.value))
+        row.onclick=()=>{
+          inputs.proposed.value=row.dataset.price
+          update()
+          form.scrollIntoView({block:'start'})
+          inputs.proposed.focus({preventScroll:true})
+        }
+      }
       const valid=!!$('.hero')
       $('#save').disabled=!valid
+      $('#print').disabled=!valid
       lastGood=valid?data:null
       const same=fields.every(k=>examples[k]===data[k])
       status.textContent=!put('draft',data)?'Session only':same?'Example values':'Draft saved'
@@ -69,6 +84,8 @@ function update(fromSlider=false){
       if(id!==generation)return
       status.textContent='Calculation failed'
       $('#answer').removeAttribute('aria-busy')
+      $('.glance b').textContent='Unavailable'
+      $('.glance span').textContent='Retry ↓'
       $('#answer').textContent='Could not refresh the result. Try again.'
       const retry=document.createElement('button')
       retry.textContent='Retry'

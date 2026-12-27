@@ -34,11 +34,16 @@ jobs:
                   page.on("pageerror", lambda e: print(e))
                   page.goto("http://127.0.0.1:8080/")
                   expect(page.locator(".hero")).to_have_text("4%")
+                  expect(page.locator("#save")).to_be_enabled()
+                  expect(page.locator("#needed")).to_have_text("40")
                   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                   if width==1280:
                       page.screenshot(path="pricing.png",full_page=True)
                   if width==390:
                       page.screenshot(path="mobile.png",full_page=True)
+                  page.locator("#alternatives summary").click()
+                  page.locator('[data-price="30.00"]').click()
+                  expect(page.locator("#needed")).to_have_text("34")
                   page.locator('[name=proposed]').fill("40")
                   expect(page.locator(".hero")).to_have_text("2.5%")
                   expect(page.locator(".delta")).to_have_text("$800.00 more per month")
@@ -86,3 +91,15 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/mobile.png docs/pricing.png
           git diff --cached --quiet || (git commit -m "Update tested studio previews" && git push)
+      - name: Publish a verified offline edition
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(cat offline-version.txt)
+          [[ "$version" =~ ^offline-[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          if ! gh release view "$version" >/dev/null 2>&1; then
+            gh release create "$version" "output/Pricing-Strategy-Studio.zip" \
+              --title "Pricing Strategy Studio · Offline edition" \
+              --target "$GITHUB_SHA" \
+              --notes "Extract the ZIP and open Pricing-Strategy-Studio.html in a current desktop browser. No server, sign-in or internet connection is needed. Keep the file in the same location for local saves and export your work before moving it."
+          fi
