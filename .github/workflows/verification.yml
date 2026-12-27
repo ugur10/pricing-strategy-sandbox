@@ -1,0 +1,26 @@
+name: Verification
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Verify project
+        run: |
+          make test
+          go vet ./...
+      - name: Record evidence
+        if: always()
+        run: |
+          printf '### Verification · %s\nAutomated result: %s. See step logs for evidence.\n\nIndependent review, manual checks and rollback require separate confirmation.\n' "$GITHUB_SHA" "${{ job.status }}" >> "$GITHUB_STEP_SUMMARY"
