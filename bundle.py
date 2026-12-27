@@ -12,7 +12,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 LOADING = """<section id="studio-loading" role="status" aria-live="polite">
   <p>Starting the calculator on this device…</p>
-  <noscript>Enable JavaScript to run this calculator offline.</noscript>
+  <noscript>Enable JavaScript to run this calculator.</noscript>
 </section>"""
 
 LOADING_CSS = """
@@ -38,7 +38,7 @@ BOOT = """
     status.hidden = false;
     status.setAttribute("role", "alert");
     status.querySelector("p").textContent =
-      "The calculator could not start. Open the extracted HTML file in a current browser with JavaScript and WebAssembly enabled. If that fails, download a fresh copy.";
+      "The calculator could not start. Use a current browser with JavaScript and WebAssembly enabled, then reload this page.";
   };
   async function start() {
     __RUNTIME__

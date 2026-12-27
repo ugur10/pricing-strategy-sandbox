@@ -174,7 +174,7 @@ form.oninput=event=>{
 form.onsubmit=e=>{e.preventDefault();update()}
 $('#reset').onclick=()=>load(examples)
 $('#print').onclick=()=>window.print()
-if(window.studio)$('#privacy').textContent='Calculations stay in this browser. Export your scenarios before moving this file.'
+if(window.studio)$('#privacy').textContent='Calculations stay in this browser. Export your scenarios before clearing browser data.'
 for(const el of document.querySelectorAll('.enhanced'))el.hidden=false
 $('button[type=submit]').hidden=true
 showSaved()

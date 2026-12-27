@@ -8,6 +8,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
+    outputs:
+      page_hash: ${{ steps.site.outputs.sha256 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -70,6 +72,52 @@ jobs:
             Pricing-Strategy-Studio.zip
             mobile.png
             pricing.png
+
+      - name: Stage the tested browser edition
+        id: site
+        if: github.event_name == 'push'
+        run: |
+          mkdir -p site
+          cp extracted/Pricing-Strategy-Studio.html site/index.html
+          unzip -p Pricing-Strategy-Studio.zip NOTICES.txt > site/NOTICES.txt
+          test -s site/NOTICES.txt
+          echo "sha256=$(sha256sum site/index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          path: site
+
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify the public URL serves the tested build
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          EXPECTED: ${{ needs.verify.outputs.page_hash }}
+        run: |
+          for attempt in {1..10}; do
+            if curl --max-time 30 -fsSL "${PAGE_URL}?rev=${GITHUB_SHA}" -o live.html &&
+               echo "$EXPECTED  live.html" | sha256sum --check; then
+              echo "Verified $PAGE_URL"
+              exit 0
+            fi
+            sleep 6
+          done
+          exit 1
 
   previews:
     needs: verify

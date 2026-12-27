@@ -2,9 +2,9 @@
 
 Test a subscription price against the signups and conversion rate you need to keep new monthly revenue steady.
 
-**[Download for offline use](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.0.0/Pricing-Strategy-Studio.zip)** · [Mobile view](docs/mobile.png) · [Automated checks](.github/workflows/price-simulator.yml)
+**[Open the calculator](https://ugur10.github.io/pricing-strategy-studio/)** · [Download for offline use](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.0.0/Pricing-Strategy-Studio.zip) · [Mobile view](docs/mobile.png) · [Automated checks](.github/workflows/price-simulator.yml)
 
-Extract the ZIP and open `Pricing-Strategy-Studio.html` in a current desktop browser. The calculator runs on your device without a server, account or installation.
+Calculations run in your browser. For offline use, extract the ZIP and open `Pricing-Strategy-Studio.html`. Each version saves your work separately.
 
 ![Pricing worksheet showing the break-even conversion, signup target and new revenue at two prices](docs/pricing.png)
 
