@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -16,6 +16,8 @@ jobs:
           cache: false
       - run: make build
       - run: go vet ./...
+      - name: Compile browser calculator from the same Go sources
+        run: GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o offline.wasm offline_js.go model.go view_templ.go
       - name: Check live updates, layout and form fallback in Chrome
         run: |
           python3 -m venv "$RUNNER_TEMP/check"
@@ -27,12 +29,16 @@ jobs:
           from playwright.sync_api import sync_playwright, expect
           with sync_playwright() as p:
               browser = p.chromium.launch(channel="chrome")
-              for width in (390, 1280):
+              for width in (360, 390, 1280):
                   page = browser.new_page(viewport={"width":width,"height":880})
                   page.on("pageerror", lambda e: print(e))
                   page.goto("http://127.0.0.1:8080/")
                   expect(page.locator(".hero")).to_have_text("4%")
                   assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                  if width==1280:
+                      page.screenshot(path="pricing.png",full_page=True)
+                  if width==390:
+                      page.screenshot(path="mobile.png",full_page=True)
                   page.locator('[name=proposed]').fill("40")
                   expect(page.locator(".hero")).to_have_text("2.5%")
                   expect(page.locator(".delta")).to_have_text("$800.00 more per month")
@@ -44,7 +50,39 @@ jobs:
               page = browser.new_page(java_script_enabled=False)
               page.goto("http://127.0.0.1:8080/")
               page.locator('[name=proposed]').fill("10")
-              page.locator("button").click()
+              page.locator("[type=submit]").click()
               expect(page.locator(".hero")).to_have_text("10%")
               browser.close()
           PY
+          curl -fsS http://127.0.0.1:8080/ > shell.html
+          python bundle.py shell.html offline.wasm "$(go env GOROOT)/lib/wasm/wasm_exec.js" Pricing-Strategy-Studio.html
+          python offline_test.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-output
+          if-no-files-found: error
+          path: |
+            Pricing-Strategy-Studio.zip
+            mobile.png
+            pricing.png
+
+  previews:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: studio-output
+          path: output
+      - name: Update verified previews
+        run: |
+          mkdir -p docs
+          cp output/*.png docs/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/mobile.png docs/pricing.png
+          git diff --cached --quiet || (git commit -m "Update tested studio previews" && git push)

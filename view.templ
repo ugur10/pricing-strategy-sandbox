@@ -1,42 +1,43 @@
 package main
 
 templ field(key, title, unit, value string) {
-    <label>
-        { title }
+    <label>{ title }
         <span class="input">
-            <input type="text" name={ key } value={ value } data-bind={ key } inputmode="decimal" maxlength="16" autocomplete="off"/>
+            <input type="text" name={ key } value={ value } inputmode="decimal" maxlength="16" autocomplete="off"/>
             <span>{ unit }</span>
         </span>
     </label>
 }
 
-templ bar(title, amount, width string) {
-    <div class="row"><span>{ title }</span><strong>{ amount }</strong></div>
-    <meter min="0" max="100" value={ width } aria-label={ title + " revenue relative to higher result" }>{ width }%</meter>
-}
-
 templ answer(o Result) {
     <section id="answer" aria-live="polite" aria-atomic="true">
         if o.Error!="" {
-            <h2>Check your inputs</h2>
-            <p>{ o.Error }</p>
+            <div class="problem"><h2>Check your inputs</h2><p>{ o.Error }</p></div>
         } else {
-            <h2>Break-even conversion</h2>
-            <strong class="hero">{ o.Threshold }</strong>
-            <p>{ o.Note }</p>
-            if o.Forecast {
-                <div class="chart">
-                    <h2>New monthly recurring revenue</h2>
-                    @bar("Current",o.Before,o.Width)
-                    @bar("Proposed",o.After,o.NewWidth)
-                    <p class="delta">{ o.Change } per month</p>
+            <div class="receipt">
+                <div class="lead">
+                    <div><h2>Break-even conversion</h2><strong class="hero">{ o.Threshold }</strong></div>
+                    if o.Forecast && o.Possible {
+                        <div><h2>Paid signups needed</h2><strong id="needed">{ o.RequiredSignups }</strong></div>
+                    }
                 </div>
+                <p>{ o.Note }</p>
+            </div>
+            if o.Forecast {
+                <div class="chart" data-direction={ o.Direction }>
+                    <h2>New monthly revenue</h2>
+                    <div class="row"><span>Current · <b id="before-count">{ o.CurrentSignups }</b> signups</span><strong id="before">{ o.Before }</strong></div>
+                    <meter min="0" max="100" value={ o.Width } aria-label="Current revenue relative to the higher amount"></meter>
+                    <div class="row"><span>Proposed · <b id="after-count">{ o.ProposedSignups }</b> signups</span><strong id="after">{ o.After }</strong></div>
+                    <meter class="proposal" min="0" max="100" value={ o.NewWidth } aria-label="Proposed revenue relative to the higher amount"></meter>
+                    <div class="verdict"><strong class="delta">{ o.Change } per month</strong><p>{ o.Buffer }</p></div>
+                </div>
+            } else {
+                <p class="hint">Add a conversion estimate to compare monthly signups and revenue.</p>
             }
         }
     </section>
 }
-
-var live = templ.Attributes{"data-on:input__debounce.240ms":"@post('/preview')"}
 
 templ page(i Input) {
     <!DOCTYPE html>
@@ -46,34 +47,48 @@ templ page(i Input) {
             <meta name="viewport" content="width=device-width, initial-scale=1"/>
             <title>Pricing Strategy Studio</title>
             <link rel="stylesheet" href="/style.css"/>
-            <script type="module" src="/datastar.js"></script>
+            <script type="module" src="/app.js"></script>
         </head>
         <body>
             <main>
-                <header><strong>Pricing Strategy Studio</strong><a href="/">Reset example</a></header>
-                <h1>What if you changed your price?</h1>
-                <p>Find the conversion rate that keeps new subscription revenue steady.</p>
+                <header>
+                    <strong class="brand"><i aria-hidden="true"></i>Pricing Strategy Studio</strong>
+                    <div class="tools enhanced" hidden><button id="reset">Load example</button><button id="print">Print</button></div>
+                </header>
+                <div class="title">
+                    <div><h1>Test a price change</h1><p>Compare new subscriptions at the same monthly traffic.</p></div>
+                    <div class="tools enhanced" hidden><a href="#archive" id="count">Saved prices</a><button class="primary" id="save" disabled>Save scenario</button></div>
+                </div>
                 <div class="layout">
-                    <form method="post" action="/" { live... }>
+                    <form method="post" action="/" id="assumptions">
+                        <div class="formHead"><h2>Monthly plan</h2><span id="status" role="status"></span></div>
+                        @field("visitors","Monthly visitors","visits",i.Visitors)
                         <div class="pair">
-                            @field("current","Current price","$/mo",i.Current)
-                            @field("proposed","Proposed price","$/mo",i.Proposed)
-                        </div>
-                        @field("rate","Current conversion","%",i.Rate)
-                        <details open>
-                            <summary>Revenue forecast</summary>
+                            @field("current","Current price","USD",i.Current)
+                            @field("proposed","Proposed price","USD",i.Proposed)
+                            @field("rate","Current conversion","%",i.Rate)
                             @field("expected","Expected conversion","%",i.Expected)
-                            @field("visitors","Monthly visitors","visits",i.Visitors)
-                            <small>Clear expected conversion to see only the break-even point.</small>
-                        </details>
-                        <button type="submit">Calculate</button>
+                        </div>
+                        <small>Leave expected conversion blank to find the break-even rate alone.</small>
+                        <div id="dial" class="enhanced" hidden>
+                            <div class="row"><label for="scrub">Adjust expected conversion</label><output id="reading" for="scrub"></output></div>
+                            <div class="track"><div id="tick" hidden></div><input type="range" min="0" max="10" step="0.01" id="scrub" value="4.5"/></div>
+                            <div class="ticks"><span>0%</span><span>Break-even</span><span id="limit">10%</span></div>
+                        </div>
+                        <button type="submit" class="primary">Calculate</button>
                     </form>
                     @answer(calculate(i))
                 </div>
+                <div id="archive" class="enhanced" hidden>
+                    <div class="formHead"><h2>Saved scenarios</h2><button id="csv" disabled>Export CSV ↓</button></div>
+                    <p id="empty">Save a price to compare it with another forecast. Scenarios stay in this browser.</p>
+                    <div id="records"></div>
+                </div>
                 <details class="method">
-                    <summary>How the numbers work</summary>
-                    <p>Break-even conversion equals current conversion times current price divided by proposed price. Rates are rounded to four decimal places.</p>
-                    <p>Each forecast multiplies monthly visitors by conversion and monthly price. Conversion is your estimate. Both scenarios use the same traffic and exclude existing subscribers, churn, taxes and costs.</p>
+                    <summary>What the numbers include</summary>
+                    <p>Break-even conversion is current conversion multiplied by current price, divided by proposed price. The minimum paid signup count rounds up to the next whole subscriber when needed.</p>
+                    <p>Expected signups can be fractional. Revenue uses the full estimate before rounding to cents. The comparison uses the same visitor count for both prices and excludes renewals, churn, costs and taxes.</p>
+                    <p id="privacy">Your browser stores your draft and saved prices. The Go server processes calculations.</p>
                 </details>
             </main>
         </body>
