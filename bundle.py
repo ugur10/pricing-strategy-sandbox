@@ -33,7 +33,7 @@ BOOT = """
   "use strict";
   const status = document.getElementById("studio-loading");
   const fail = error => {
-    console.error("Studio could not start", error);
+    console.error(JSON.stringify({version:"1.1.0",operation:"start",code:"CALCULATOR_UNAVAILABLE"}));
     document.body.setAttribute("data-starting", "");
     status.hidden = false;
     status.setAttribute("role", "alert");
