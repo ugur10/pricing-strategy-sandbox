@@ -156,6 +156,16 @@ function rateLabel(current, rate, price) {
 }
 if (typeof module !== "undefined") module.exports.rateLabel = rateLabel;
 
+function conversionGap(expected, required) {
+  const gap = expected - required;
+  const size = Math.abs(gap);
+  if (size < 1e-12) return "At break-even";
+  const amount = size < 0.0001 ? "<0.0001" : String(+size.toFixed(4));
+  return amount + (amount === "1" ? " point" : " points") +
+    (gap > 0 ? " above" : " below") + " break-even";
+}
+if (typeof module !== "undefined") module.exports.conversionGap = conversionGap;
+
 function revenueAt(price, rate, visitors) {
   if (
     !Number.isFinite(rate) ||
@@ -252,7 +262,7 @@ function drawCurve() {
       <path d="M${x(proposal)} 8V150" stroke="#ffe9d7" stroke-dasharray="4 4"/>
       ${forecast ? `<path stroke="#99eacb" stroke-width="1.8" stroke-dasharray="6 5" d="M0 ${demandY}H500"/>` : ""}
     </svg>
-    <i class="original"></i><i class="selected"></i>${forecast ? '<i class="demand"></i>' : ""}<i class="cursor" hidden></i></div>
+    <div class="guideGap" hidden></div><i class="original"></i><i class="selected"></i>${forecast ? '<i class="demand"></i>' : ""}<i class="cursor" hidden></i></div>
     <div class="abscissa"><span>${dollar(lo)}</span><span>${dollar(mid)}</span><span>${dollar(hi)}</span></div>
   </div>
   <div class="key"><span>Current</span><span>Required</span>${forecast ? `<span>Expected ${assumed}%</span>` : ""}</div>
@@ -279,15 +289,23 @@ function drawCurve() {
   previousCurve = frame;
   function quote(p, testing) {
     caption.textContent = label(p);
+    const guide = surface.querySelector(".guideGap");
+    const needed = breakEven(base,rate,p);
+    guide.hidden = !forecast;
+    if (forecast) {
+      const y1 = ordinate(needed);
+      const y2 = ordinate(assumed);
+      const side = assumed < needed ? "down" : "up";
+      guide.dataset.side = side;
+      readout.dataset.side = side;
+      Object.assign(guide.style,{
+        left:x(p)/5+"%",top:Math.min(y1,y2)*100/158+"%",height:Math.abs(y1-y2)*100/158+"%"
+      });
+    }
     const revenue = revenueAt(p, assumed, traffic);
-    readout.textContent =
-      testing && revenue !== null
-        ? "At " +
-          assumed +
-          "% conversion, about " +
-          dollar(revenue) +
-          " per month."
-        : "Select a price on the line or edit the proposed price.";
+    readout.textContent = revenue === null
+      ? "Select a price on the curve to test it."
+      : conversionGap(assumed,needed) + (testing ? " · ~" + dollar(revenue) + "/month" : "");
   }
   quote(proposal, false);
   function priceAt(event) {

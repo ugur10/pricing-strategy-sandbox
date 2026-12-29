@@ -26,3 +26,8 @@ assert.equal(model.revenueAt(25, 101, 500), null)
 const samples = model.samplePrices(0.5, 1100, 1, 1000);
 assert.ok(samples.includes(1) && samples.includes(1000));
 assert.ok(samples.every((v,i)=>!i || v >= samples[i-1] && v / samples[i-1] < 1.04));
+assert.equal(model.conversionGap(4.5,4),"0.5 points above break-even");
+assert.equal(model.conversionGap(3,4),"1 point below break-even");
+assert.equal(model.conversionGap(4,4),"At break-even");
+assert.equal(model.conversionGap(0.2,0.199999),"<0.0001 points above break-even");
+assert.equal(model.conversionGap(0.1+0.2,0.3),"At break-even");
