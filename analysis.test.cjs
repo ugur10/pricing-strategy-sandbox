@@ -19,3 +19,10 @@ assert.equal(model.rateLabel(1000000, 100, 999999.99), "Over 100%");
 assert.equal(model.rateLabel(0.01, 0.0001, 1000000), "<0.0001%");
 assert.equal(model.rateLabel(20, 5, 30), "3.3333%");
 assert.equal(model.rateLabel(0.14, 50, 0.07), "100%");
+assert.equal(model.revenueAt(25, 4.5, 1000), 1125)
+assert.equal(model.revenueAt(25, 0, 500), 0)
+assert.equal(model.revenueAt(25, NaN, 500), null)
+assert.equal(model.revenueAt(25, 101, 500), null)
+const samples = model.samplePrices(0.5, 1100, 1, 1000);
+assert.ok(samples.includes(1) && samples.includes(1000));
+assert.ok(samples.every((v,i)=>!i || v >= samples[i-1] && v / samples[i-1] < 1.04));

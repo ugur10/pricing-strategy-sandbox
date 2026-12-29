@@ -157,3 +157,53 @@ form,.receipt,.chart{padding:17px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media screen and (max-width:840px){.glance:not([hidden]){margin-bottom:12px}}
 @media screen and (max-width:410px){.curveCaption{font-size:11px;flex-wrap:wrap}}
+
+/* Price / conversion phase plot */
+@media screen{
+  #curve{background:#321e25;color:#fff8ed;padding:21px 32px 17px;--gold:#ffad70;--mint:#99eacb}
+  .curveCaption:first-child{font-size:16px;margin:0 0 16px;gap:10px;letter-spacing:-.02em}
+  .curveCaption b{font-size:14px;color:#ffd5b6;border:1px solid #935c4a;background:#54332f;font-variant-numeric:tabular-nums}
+  .graph{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 15px;margin-right:6px}
+  .surface svg{height:clamp(126px,11vw,158px)}
+  .rates,.abscissa{display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums;color:#f3d5c8}
+  .rates{flex-direction:column;text-align:right}
+  .abscissa{grid-column:2}
+  .surface .original{background:#392227;border:2px solid white}
+  .surface .selected{background:#ffae81;border:2px solid #301d1f;box-shadow:0 0 0 3px #ffa87880}
+  .surface .demand{background:var(--mint);border:2px solid #26191c;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
+  .surface .cursor{background:white;box-shadow:0 0 0 6px #ffffff44}
+  .key{display:flex;align-items:center;flex-wrap:wrap;gap:9px 22px;margin-top:12px;font-weight:550;font-size:13px}
+  .key span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;border:1.5px solid white}
+  .key span:nth-child(2):before{border-color:var(--gold);background:var(--gold)}
+  .key span:nth-child(3):before{border-radius:0;transform:rotate(45deg);background:var(--mint);border-color:var(--mint)}
+  .readout{margin-top:8px;color:#dec2b7;font-size:13px}
+  .chart{padding-block:21px}
+  .chart h2{font-size:24px}
+  .chart .delta{display:block;font-size:26px}
+  .chart meter{height:10px}
+  .receipt{background-color:#ffb57c;border-bottom:1.5px dashed #a55734;padding-block:21px}
+  .hero,#needed{font-variant-numeric:lining-nums tabular-nums}
+  .input input{font-variant-numeric:tabular-nums}
+  .pair label:nth-child(even) .input{border-color:#de865e}
+  #analysis .strip{grid-template-columns:1fr 2.5fr 1fr;gap:16px;border-block-end:1px solid #e5dbd0;border-radius:0;font-variant-numeric:tabular-nums}
+  @media(min-width:980px){form{position:sticky;top:14px}}
+  @media(max-width:920px){#curve{padding:18px}.key{gap:8px 13px;font-size:12px}.curveCaption:first-child{font-size:14px}.curveCaption b{font-size:13px}}
+  @media(max-width:540px){.graph{gap:4px 9px}.rates,.abscissa{font-size:11px}.key{font-size:11px}.curveCaption:first-child{flex-wrap:wrap}.readout{font-size:12px}#analysis .strip{grid-template-columns:1fr 1.2fr 1.2fr;padding-inline:0;gap:6px}}
+}
+.signed{height:18px;background:linear-gradient(90deg,transparent calc(50% - .5px),#967a69 50%,transparent calc(50% + .5px));position:relative}
+.signed span{position:absolute;top:3px;height:12px}
+.signed .positive{left:50%;background:#14775e;border-radius:0 4px 4px 0}
+.signed .negative{right:50%;background:repeating-linear-gradient(120deg,#eb7643 0 3px,#d65928 3px 6px);border-radius:4px 0 0 4px}
+@media screen and (prefers-reduced-motion:no-preference){
+  .input{transition:border-color .25s,box-shadow .25s}
+  button{transition:background .22s,transform .25s,color .25s}
+  .primary:hover{transform:translateY(-2px)}
+  .primary:active{transform:scale(.96)}
+  .surface .selected{transition:box-shadow .25s}
+  #curve:hover .selected{box-shadow:0 0 0 5px #ffa87855}
+  .signed span{animation:revealBar .45s cubic-bezier(.22,.68,.3,1);transform-origin:left}
+  .signed .negative{transform-origin:right}
+  details[open] :is(.ladderRow,p){animation:lift .3s ease-out}
+}
+@keyframes revealBar{from{transform:scaleX(0)}}
+@keyframes lift{from{opacity:0;transform:translateY(4px)}}

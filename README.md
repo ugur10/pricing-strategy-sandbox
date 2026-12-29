@@ -2,7 +2,7 @@
 
 Raise the price or protect conversion? Pick a point on the break-even curve and see what changes.
 
-**[Try a price →](https://ugur10.github.io/pricing-strategy-studio/)** · [Offline ZIP](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.2.0/Pricing-Strategy-Studio.zip) · [Mobile](docs/mobile.png) · [Full worksheet](docs/pricing.png)
+**[Try a price →](https://ugur10.github.io/pricing-strategy-studio/)** · [Offline ZIP](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.3.0/Pricing-Strategy-Studio.zip) · [Mobile](docs/mobile.png) · [Full worksheet](docs/pricing.png)
 
 [![Pricing worksheet showing the conversion rate needed to break even](docs/overview.png)](https://ugur10.github.io/pricing-strategy-studio/)
 
