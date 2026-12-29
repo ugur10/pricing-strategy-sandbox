@@ -14,3 +14,8 @@ assert.ok(Number.isNaN(model.parse("1,00", "visitors")));
 assert.equal(model.breakEven(20, 5, 25), 4);
 assert.equal(model.breakEven(20, 5, 0), null);
 assert.equal(model.breakEven(30, 0, 10), 0);
+
+assert.equal(model.rateLabel(1000000, 100, 999999.99), "Over 100%");
+assert.equal(model.rateLabel(0.01, 0.0001, 1000000), "<0.0001%");
+assert.equal(model.rateLabel(20, 5, 30), "3.3333%");
+assert.equal(model.rateLabel(0.14, 50, 0.07), "100%");

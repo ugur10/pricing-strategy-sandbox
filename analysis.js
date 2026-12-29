@@ -134,6 +134,17 @@ function breakEven(current, rate, price) {
 }
 if (typeof module !== "undefined") module.exports.breakEven = breakEven;
 
+// Use the same fixed-point units as the Go result. Products fit in 10^14.
+function rateLabel(current, rate, price) {
+  const numerator = Math.round(current * 100) * Math.round(rate * 10000);
+  const divisor = Math.round(price * 100);
+  if (numerator > divisor * 1000000) return "Over 100%";
+  if (numerator > 0 && numerator < divisor) return "<0.0001%";
+  const scaled = Math.floor((2 * numerator + divisor) / (2 * divisor));
+  return scaled / 10000 + "%";
+}
+if (typeof module !== "undefined") module.exports.rateLabel = rateLabel;
+
 // A guide to the continuous rate, independent of the rounded signup count.
 function drawCurve() {
   const box = document.querySelector("#curve");
@@ -160,9 +171,7 @@ function drawCurve() {
   const dollar = (p) =>
     "$" +
     Number(p.toFixed(2)).toLocaleString("en-US", { maximumFractionDigits: 2 });
-  const fmt = (r) =>
-    r > 0 && r < 0.0001 ? "<0.0001%" : Number(r.toPrecision(5)) + "%";
-  const label = (p) => dollar(p) + " at " + fmt(breakEven(base, rate, p));
+  const label = (p) => dollar(p) + " at " + rateLabel(base, rate, p);
   box.innerHTML = `<div class="curveCaption"><span>Break-even curve</span><b></b></div>
     <div class="surface"><svg viewBox="0 0 500 116" preserveAspectRatio="none" role="img" aria-label="Required conversion by price, from ${dollar(lo)} to ${dollar(hi)}">
       <defs><linearGradient id="ink" x2="0" y2="1"><stop stop-color="#a6350c" stop-opacity=".44"/><stop offset="1" stop-color="#f47825" stop-opacity=".04"/></linearGradient></defs>
