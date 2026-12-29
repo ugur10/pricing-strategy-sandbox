@@ -207,3 +207,15 @@ form,.receipt,.chart{padding:17px}
 }
 @keyframes revealBar{from{transform:scaleX(0)}}
 @keyframes lift{from{opacity:0;transform:translateY(4px)}}
+
+@media screen{
+  .guideGap{position:absolute;width:5px;transform:translateX(-50%);background:#94f4d0;pointer-events:none;box-shadow:0 0 0 4px #9dfad41f}
+  .guideGap[data-side=down]{background:#ff906c;box-shadow:0 0 0 4px #ff906c25}
+  .readout{font-size:14px;font-weight:550;font-variant-numeric:tabular-nums;margin-top:12px;line-height:1.4}
+  .readout[data-side=up]{color:#a3f4d5}
+  .readout[data-side=down]{color:#ffb699}
+  .curveCaption b{font-variant-numeric:tabular-nums}
+  .surface:hover .cursor{outline:1px solid #ffb790}
+  #answer[aria-busy=true]{opacity:.9}
+  @media(max-width:520px){.readout{font-size:13px}}
+}

@@ -1,14 +1,12 @@
 # Pricing Strategy Studio
 
-Raise the price or protect conversion? Pick a point on the break-even curve and see what changes.
+If you raise the monthly price by 25%, how many signups can you afford to lose?
 
-**[Try a price →](https://ugur10.github.io/pricing-strategy-studio/)** · [Offline ZIP](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.3.0/Pricing-Strategy-Studio.zip) · [Mobile](docs/mobile.png) · [Full worksheet](docs/pricing.png)
+**[Try a price →](https://ugur10.github.io/pricing-strategy-studio/)** · [Offline ZIP](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.4.0/Pricing-Strategy-Studio.zip) · [Worksheet](docs/pricing.png) · [Mobile](docs/mobile.png)
 
-[![Pricing worksheet showing the conversion rate needed to break even](docs/overview.png)](https://ugur10.github.io/pricing-strategy-studio/)
+[![Dragging expected conversion below and above the 4% break-even point updates projected monthly revenue](docs/demo.gif)](https://ugur10.github.io/pricing-strategy-studio/)
 
-At **$20** and **5%** conversion, raising the price to **$25** lets conversion fall to **4%** while keeping new monthly revenue steady.
-
-Use **Unit economics** to test discounts, costs and churn. These assumptions reset on reload.
+Drag **Expected conversion** across the 4% mark. At that point, 40 signups at the new price bring in as much as 50 at the old one. Test discounts, costs and churn in **Unit economics**. Those assumptions reset on reload.
 
 <details>
 <summary>Run locally</summary>
