@@ -1,8 +1,8 @@
 # Pricing Strategy Studio
 
-If you raise the monthly price from **$20** to **$25**, how much conversion can you lose?
+If you raise the monthly price by 25%, how many signups can you afford to lose?
 
-**[Try a price →](https://ugur10.github.io/pricing-strategy-studio/)** · [Offline ZIP](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.4.0/Pricing-Strategy-Studio.zip) · [Full worksheet](docs/pricing.png) · [Mobile](docs/mobile.png)
+**[Try a price →](https://ugur10.github.io/pricing-strategy-studio/)** · [Offline ZIP](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.4.0/Pricing-Strategy-Studio.zip) · [Worksheet](docs/pricing.png) · [Mobile](docs/mobile.png)
 
 [![Dragging expected conversion below and above the 4% break-even point updates projected monthly revenue](docs/demo.gif)](https://ugur10.github.io/pricing-strategy-studio/)
 
