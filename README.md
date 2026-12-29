@@ -2,7 +2,7 @@
 
 Test a subscription price against the signups and conversion rate you need to keep new monthly revenue steady.
 
-**[Open the calculator](https://ugur10.github.io/pricing-strategy-studio/)** · [Download for offline use](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.0.0/Pricing-Strategy-Studio.zip) · [Mobile view](docs/mobile.png) · [Automated checks](.github/workflows/price-simulator.yml)
+**[Open the calculator](https://ugur10.github.io/pricing-strategy-studio/)** · [Previous offline release](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.0.0/Pricing-Strategy-Studio.zip) · [Mobile view](docs/mobile.png) · [Automated checks](.github/workflows/price-simulator.yml)
 
 Calculations run in your browser. For offline use, extract the ZIP and open `Pricing-Strategy-Studio.html`. Each version saves your work separately.
 
@@ -37,3 +37,7 @@ make build
 Open [127.0.0.1:8080](http://127.0.0.1:8080). The local server supports ordinary form submission without JavaScript. Both editions use the same [Go model](model.go) and [views](view.templ). Tests cover [calculation boundaries](decision_test.go), [HTTP responses](model_test.go) and [the extracted offline file](offline_test.py).
 
 [Sales Forecasting Studio](https://github.com/ugur10/sales-forecasting-studio) · [Archived Svelte version](https://github.com/ugur10/pricing-strategy-studio/tree/archive/svelte)
+
+## Unit economics
+
+The separate worksheet models a new cohort using constant price elasticity from the current baseline. Monthly discounts apply before estimating demand. Annual pricing replaces that discount and assumes a year of service. LTV uses a constant monthly churn rate without discounting future cash flows. CAC is a one-time cost per signup. Worksheet inputs are session-only. Run `node analysis.test.cjs` for boundary checks.

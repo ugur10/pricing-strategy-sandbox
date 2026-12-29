@@ -21,10 +21,13 @@ var css []byte
 //go:embed app.js
 var app []byte
 
+//go:embed analysis.js
+var analysis []byte
+
 func routes() http.Handler {
 	r := chi.NewRouter()
 	r.Get("/datastar.js", asset("text/javascript", js))
-	r.Get("/app.js", asset("text/javascript", app))
+	r.Get("/app.js", asset("text/javascript", append(append([]byte{}, analysis...), app...)))
 	r.Get("/style.css", asset("text/css", css))
 	r.Get("/", func(w http.ResponseWriter, r *http.Request) { render(w, r, sample) })
 	r.Post("/", func(w http.ResponseWriter, r *http.Request) {

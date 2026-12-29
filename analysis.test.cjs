@@ -1,0 +1,13 @@
+const assert = require("node:assert/strict"),
+  model = require("./analysis.js");
+assert.equal(model(100, 10, 0, 20, 25, 5, 100, 5).contribution, 500);
+assert.equal(model(100, 10, 0, 20, 25, 5, 100, 0).ltv, null);
+const x = model(100, 10, -1, 50, 10, 10, 40, 5);
+assert.equal(x.units, 20);
+assert.equal(x.gross, 0.8);
+assert.equal(x.ltv, 600);
+assert.equal(model(20, 10, 0, 0, 10, 10, 40, 5).payback, null);
+assert.equal(model.parse("1,000", "visitors"), 1000);
+assert.ok(Number.isNaN(model.parse("0.001", "proposed")));
+assert.equal(model.parse("0,01", "proposed"), 0.01);
+assert.ok(Number.isNaN(model.parse("1,00", "visitors")));
