@@ -1,3 +1,13 @@
+function parseTerm(raw, key) {
+  const value = raw.trim();
+  if (key === "visitors")
+    return /^(?:[0-9]+|[1-9][0-9]{0,2}(?:,[0-9]{3})+)$/.test(value)
+      ? Number(value.replaceAll(",", ""))
+      : NaN;
+  const pattern =
+    key === "rate" ? /^[0-9]+([.,][0-9]{1,4})?$/ : /^[0-9]+([.,][0-9]{1,2})?$/;
+  return pattern.test(value) ? Number(value.replace(",", ".")) : NaN;
+}
 // Constant elasticity with an optional traffic ceiling. Costs are per customer per month.
 function economics(
   price,
@@ -46,7 +56,7 @@ function worksheet() {
     const fields = [...root.querySelectorAll("input")];
     const [e, d, c, v, a, h, y] = fields.map((x) => x.valueAsNumber);
     const [p, b, t, r] = ["proposed", "current", "visitors", "rate"].map((k) =>
-      numeric(inputs[k].value),
+      parseTerm(inputs[k].value, k),
     );
     if (
       fields.some((x) => !x.validity.valid) ||
@@ -56,8 +66,8 @@ function worksheet() {
         b > 0 &&
         b <= 1e6 &&
         t > 0 &&
-        t <= 1e9 &&
-        r > 0 &&
+        t <= 1e7 &&
+        r >= 0 &&
         r <= 100
       )
     ) {
@@ -109,3 +119,5 @@ ${points.map((q) => `<button type=button class=strip data-point="${q.price}">${m
   };
   return draw;
 }
+
+if (typeof module !== "undefined") module.exports.parse = parseTerm;
