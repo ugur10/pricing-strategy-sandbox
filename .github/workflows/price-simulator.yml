@@ -131,14 +131,8 @@ jobs:
         with:
           name: studio-output
           path: output
-      - name: Update verified previews
-        run: |
-          mkdir -p docs
-          cp output/*.png docs/
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/mobile.png docs/pricing.png
-          git diff --cached --quiet || (git commit -m "Update tested studio previews" && git push)
+      - name: Check preview artifacts
+        run: test -s output/mobile.png
       - name: Publish a verified offline edition
         env:
           GH_TOKEN: ${{ github.token }}

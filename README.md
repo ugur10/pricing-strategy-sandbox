@@ -2,7 +2,7 @@
 
 Test a subscription price against the signups and conversion rate you need to keep new monthly revenue steady.
 
-**[Open the calculator](https://ugur10.github.io/pricing-strategy-studio/)** · [Previous offline release](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.0.0/Pricing-Strategy-Studio.zip) · [Mobile view](docs/mobile.png) · [Automated checks](.github/workflows/price-simulator.yml)
+**[Open the calculator](https://ugur10.github.io/pricing-strategy-studio/)** · [Download for offline use](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.1.0/Pricing-Strategy-Studio.zip) · [Mobile view](docs/mobile.png) · [Automated checks](.github/workflows/price-simulator.yml)
 
 Calculations run in your browser. For offline use, extract the ZIP and open `Pricing-Strategy-Studio.html`. Each version saves your work separately.
 
