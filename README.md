@@ -1,15 +1,17 @@
-# Pricing Strategy Studio
+# <img src="docs/mark.svg" width="34" height="34" align="center" alt="">  Pricing Strategy Studio
 
-If you raise the monthly price by 25%, how many signups can you afford to lose?
+See how many signups you can lose after a price increase and still match today’s revenue.
 
-**[Try a price →](https://ugur10.github.io/pricing-strategy-studio/)** · [Offline ZIP](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.4.0/Pricing-Strategy-Studio.zip) · [Worksheet](docs/pricing.png) · [Mobile](docs/mobile.png)
+**[Try a price →](https://ugur10.github.io/pricing-strategy-studio/)** · [Offline ZIP](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.4.0/Pricing-Strategy-Studio.zip)
 
 [![Dragging expected conversion below and above the 4% break-even point updates projected monthly revenue](docs/demo.gif)](https://ugur10.github.io/pricing-strategy-studio/)
 
-Drag **Expected conversion** across the 4% mark. At that point, 40 signups at the new price bring in as much as 50 at the old one. Test discounts, costs and churn in **Unit economics**. Those assumptions reset on reload.
-
 <details>
-<summary>Run locally</summary>
+<summary>Usage and local setup</summary>
+
+Drag **Expected conversion** to 4%. At $25, 40 signups bring in as much as 50 at $20. Test discounts, costs and churn in **Unit economics**. Those assumptions reset on reload.
+
+[Worksheet](docs/pricing.png) · [Mobile](docs/mobile.png)
 
 Use Go 1.24+, GNU Make 4+ and curl.
 
