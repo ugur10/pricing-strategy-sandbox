@@ -63,6 +63,7 @@ function update(fromSlider=false){
       if(!html.includes('id="answer"'))throw Error()
       const wasOpen=$('#alternatives')?.open
       $('#answer').outerHTML=html
+      drawCurve()
       if(wasOpen && $('#alternatives'))$('#alternatives').open=true
       $('.glance b').textContent=$('.hero')?'Break-even '+$('.hero').textContent:'Check inputs'
       $('.glance span').textContent=$('.delta')?.textContent || 'See details ↓'

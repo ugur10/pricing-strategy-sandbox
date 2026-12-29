@@ -33,7 +33,7 @@ BOOT = """
   "use strict";
   const status = document.getElementById("studio-loading");
   const fail = error => {
-    console.error(JSON.stringify({version:"1.1.0",operation:"start",code:"CALCULATOR_UNAVAILABLE"}));
+    console.error(JSON.stringify({version:"1.2.0",operation:"start",code:"CALCULATOR_UNAVAILABLE"}));
     document.body.setAttribute("data-starting", "");
     status.hidden = false;
     status.setAttribute("role", "alert");
@@ -78,7 +78,7 @@ def replace_one(page, pattern, replacement):
 
 def build(source, wasm, runtime, output):
     page = source.read_text(encoding="utf-8")
-    css = Path("style.css").read_text(encoding="utf-8")
+    css = Path("type.css").read_text(encoding="utf-8") + Path("style.css").read_text(encoding="utf-8")
     app = Path("analysis.js").read_text(encoding="utf-8") + "\n" + Path("app.js").read_text(encoding="utf-8")
     go_js = runtime.read_text(encoding="utf-8")
     program = wasm.read_bytes()

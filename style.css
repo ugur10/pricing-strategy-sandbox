@@ -76,3 +76,84 @@ meter::-moz-meter-bar{background:var(--fill);border-radius:3px}
 #analysis progress{width:100%;accent-color:#147b71;height:13px}
 #analysis button.strip:hover{background:#eef4f5}
 @media print{#analysis{break-before:page;padding:0;border:none}#analysis button.strip{display:grid!important}}
+
+/* Price worksheet and interactive receipt */
+:root{--ink:#311d21;--paper:#f6f1e8;--line:#dacfc1;--orange:#a83612;--muted:#705e59}
+body{font-family:'Dm Sans',sans-serif}
+.brand svg{width:33px;height:33px}
+h1,.hero,#needed,.delta{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.06em}
+h1 em{font-weight:450;color:#ad3915}
+#curve:empty{display:none}
+.surface{position:relative;cursor:crosshair}
+.surface svg{width:100%;height:clamp(92px,9vw,133px);display:block}
+.surface i{position:absolute;transform:translate(-50%,-50%);background:#ffefe2;border:2px solid var(--ink);border-radius:50%;width:12px;height:12px;pointer-events:none}
+.surface .selected{background:var(--ink);box-shadow:0 0 0 4px #fffbf7b0}
+.surface .cursor{background:#fff8da;box-shadow:0 0 0 6px #9d330538}
+.curveCaption{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:550;gap:6px}
+.curveCaption:first-child{font-size:14px;margin:17px 0 3px}
+.curveCaption b{font-weight:650;background:#392024;color:#ffeddb;border-radius:5px;padding:4px 9px}
+@media screen{
+main{width:min(1180px,92%)}
+header{height:70px}
+.title{margin:30px 0 27px}
+h1{font-size:clamp(41px,4.9vw,69px)}
+.title p{font-size:17px;margin-top:7px}
+button,.tools a{border-radius:30px}
+.layout{grid-template-columns: .88fr 1.12fr;gap:3%}
+form{padding:26px 28px;background:#fffcf7;box-shadow:0 3px 5px #4c2a1706;border:1px solid var(--line);border-radius:17px}
+.input,.pair label:nth-child(even) .input{box-shadow:none;background:none;border:0;border-bottom:1px solid #c9bcb3;border-radius:0;padding:0;min-height:45px}
+.input input{background:transparent;font-size:27px;font-weight:550}
+.input:focus-within{box-shadow:0 2px var(--orange)}
+.formHead h2,.chart h2,#analysis h2{font:520 27px/1.13 Fraunces,Georgia,serif;letter-spacing:-.05em}
+#status{background:#f1eae0;color:#725548;border-radius:4px;font-size:12px;padding:5px 9px}
+.pair{margin:22px 0 14px;gap:22px 24px}
+#answer{border:0;border-radius:16px;background:#fffdf8;box-shadow:0 1px 0 #b6a08c77,0 12px 28px #601c0710}
+.receipt,.chart{padding:24px 32px}
+.receipt{position:relative;background:#ffad6e;background-image:radial-gradient(#99441a2b .65px,transparent .8px);background-size:4px 4px;border-bottom:2px dashed #a75831}
+.receipt:before,.receipt:after{content:"";height:24px;width:24px;position:absolute;border-radius:50%;bottom:-13px;left:-12px;background:var(--paper)}
+.receipt:after{left:auto;right:-12px}
+.receipt h2{font-size:15px;font-weight:620}
+.receipt p{font-size:15px;color:var(--ink);letter-spacing:-.01em;margin-top:8px}
+.hero,#needed{font-size:clamp(48px,4.6vw,70px);line-height:1.02}
+.chart h2{margin-bottom:14px}
+meter,meter::-webkit-meter-bar{height:9px;border-radius:2px}
+meter{--fill:#72545a;margin:5px 0 12px}
+meter.proposal{--fill:#f66323}
+.verdict{margin-top:15px;padding-top:14px}
+.verdict p{font-size:14px}
+#analysis{border-color:var(--line);background:#fffcf7;color:var(--ink)}
+#analysis input,#analysis label,#analysis small{font-family:inherit;color:var(--muted);border-color:var(--line)}
+#analysis input{color:var(--ink);font-weight:600}
+#analysis .metric{background:#f4ece1}
+#analysis .metric small{margin-bottom:8px}
+#analysis .advice{border-color:#f66323}
+#analysis .strip{background:none;font-size:14px;padding-inline:9px;border-radius:4px}
+#analysis progress{accent-color:#ad3915}
+#analysis button.strip:hover{background:#ffe4ca}
+#archive{margin-top:42px}
+}
+@media(max-width:840px){
+.layout{grid-template-columns:1fr;gap:20px}
+.title{margin:22px 0 20px}
+form,.receipt,.chart{padding:20px}
+.pair{gap:16px;margin:15px 0}
+#archive{margin-top:28px}
+}
+@media(max-width:550px){
+.title h1{font-size:clamp(27px,9vw,46px)}
+.title p{font-size:15px}
+.brand svg{width:23px;height:23px}
+header{height:58px}
+form,.receipt,.chart{padding:17px}
+.hero,#needed{font-size:42px}
+.input input{font-size:22px}
+.input{min-height:40px}
+.curveCaption:first-child{font-size:12px}
+.formHead h2,.chart h2{font-size:22px}
+.receipt p{font-size:14px}
+#status{padding:3px 5px;font-size:11px}
+}
+@media print{#curve{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media screen and (max-width:840px){.glance:not([hidden]){margin-bottom:12px}}
+@media screen and (max-width:410px){.curveCaption{font-size:11px;flex-wrap:wrap}}
