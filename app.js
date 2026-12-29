@@ -37,6 +37,7 @@ function updateScale(adjustMax=true){
   $('#limit').textContent=scrub.max+'%'
 }
 function update(fromSlider=false){
+  drawEconomics()
   const id=++generation
   const data=state()
   const query=new URLSearchParams(data)
@@ -178,4 +179,5 @@ if(window.studio)$('#privacy').textContent='Calculations stay in this browser. E
 for(const el of document.querySelectorAll('.enhanced'))el.hidden=false
 $('button[type=submit]').hidden=true
 showSaved()
+const drawEconomics=worksheet()
 load(get('draft',examples))

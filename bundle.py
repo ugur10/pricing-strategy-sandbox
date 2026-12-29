@@ -79,7 +79,7 @@ def replace_one(page, pattern, replacement):
 def build(source, wasm, runtime, output):
     page = source.read_text(encoding="utf-8")
     css = Path("style.css").read_text(encoding="utf-8")
-    app = Path("app.js").read_text(encoding="utf-8")
+    app = Path("analysis.js").read_text(encoding="utf-8") + "\n" + Path("app.js").read_text(encoding="utf-8")
     go_js = runtime.read_text(encoding="utf-8")
     program = wasm.read_bytes()
     if program[:8] != b"\x00asm\x01\x00\x00\x00":
