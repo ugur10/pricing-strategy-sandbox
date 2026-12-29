@@ -105,8 +105,8 @@ function worksheet() {
 <p class=advice>${delta < 0 ? "Keep the list price. The discount costs" : "The discount adds"} ${money(Math.abs(delta))} in monthly cohort contribution before acquisition, with ${x.units.toFixed(1)} estimated signups. ${x.ltv !== null && x.ltv < a ? "Lifetime contribution falls short of acquisition cost. Revisit CAC before scaling." : ""}</p>
 <h3>First year per customer · after CAC</h3><p>Monthly ${money(monthly)} versus annual ${money(annual)}. ${annual > monthly ? "Annual" : "Monthly"} leads by ${money(Math.abs(annual - monthly))}. Annual replaces the monthly discount and assumes a full year of service. Monthly includes churn after each billing.</p>
 <h3>Price sensitivity</h3><p>${best.contribution <= 0 ? "No tested price generates positive contribution. Review costs." : "Test " + money(best.price) + " first. It leads this sample on monthly contribution."}</p>
-<small>List price / absolute contribution / signed total · select a row to test</small>
-${points.map((q) => `<button type=button class=strip data-point="${q.price}">${money(q.price)}<progress value="${Math.abs(q.contribution)}" max="${max}"></progress>${money(q.contribution)}</button>`).join("")}
+<small>List price and monthly contribution · choose a row to try it</small>
+${points.map((q) => `<button type=button class=strip data-point="${q.price}">${money(q.price)}<span class="signed" aria-hidden="true"><span class="${q.contribution < 0 ? "negative" : "positive"}" style="width:${(50 * Math.abs(q.contribution)) / max}%"></span></span>${money(q.contribution)}</button>`).join("")}
 <small>Demand scales with net price relative to current price, capped at traffic. Gross margin excludes other variable costs. LTV divides monthly contribution by churn. Payback assumes continuous billing. Worksheet assumptions reset on reload.</small>`;
   }
   root.oninput = draw;
@@ -145,7 +145,48 @@ function rateLabel(current, rate, price) {
 }
 if (typeof module !== "undefined") module.exports.rateLabel = rateLabel;
 
-// A guide to the continuous rate, independent of the rounded signup count.
+function revenueAt(price, rate, visitors) {
+  if (
+    !Number.isFinite(rate) ||
+    rate < 0 ||
+    rate > 100 ||
+    !(price > 0 && price <= 1e6 && visitors > 0 && visitors <= 1e7)
+  )
+    return null;
+  return (price * rate * visitors) / 100;
+}
+if (typeof module !== "undefined") module.exports.revenueAt = revenueAt;
+
+let previousCurve;
+function drawQuote(old, next) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const smooth = { duration: 380, easing: "cubic-bezier(.16,1,.3,1)" };
+  const line = $(".breakLine");
+  if (!old) {
+    line.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+      ...smooth,
+      duration: 750,
+    });
+    $("#curve").animate([{ opacity: 0.25 }, { opacity: 1 }], smooth);
+  } else {
+    for (const key of ["selected", "demand"]) {
+      const dot = $(".surface ." + key);
+      if (dot && old[key] && next[key]) {
+        dot.animate([old[key], next[key]], smooth);
+      }
+    }
+    if (old.gain !== next.gain) {
+      $(".delta")?.animate(
+        [
+          { transform: "translateY(5px)", opacity: 0.33 },
+          { transform: "none", opacity: 1 },
+        ],
+        smooth,
+      );
+    }
+  }
+}
+
 function drawCurve() {
   const box = document.querySelector("#curve");
   if (!box) return;
@@ -161,9 +202,15 @@ function drawCurve() {
     1e6,
     Math.ceil(Math.max(base * 2, proposal * 1.1) * 100) / 100,
   );
-  const ceiling = breakEven(base, rate, lo) || 1;
+  const assumed = parseTerm(inputs.expected.value, "rate");
+  const traffic = parseTerm(inputs.visitors.value, "visitors");
+  const forecast = revenueAt(proposal, assumed, traffic) !== null;
+  const peak = Math.max(breakEven(base, rate, lo), forecast ? assumed : 0);
+  const quantum = 10 ** Math.floor(Math.log10(peak || 1));
+  const ceiling = Math.ceil((peak || 1) / quantum) * quantum;
+  const ordinate = (r) => 8 + 142 * (1 - r / ceiling);
   const at = (x) => lo + ((hi - lo) * x) / 500;
-  const y = (price) => 107 - (94 * breakEven(base, rate, price)) / ceiling;
+  const y = (price) => ordinate(breakEven(base, rate, price));
   const x = (price) => (500 * (price - lo)) / (hi - lo);
   const line = Array.from({ length: 251 }, (_, i) =>
     [i * 2, y(at(i * 2))].join(","),
@@ -172,26 +219,66 @@ function drawCurve() {
     "$" +
     Number(p.toFixed(2)).toLocaleString("en-US", { maximumFractionDigits: 2 });
   const label = (p) => dollar(p) + " at " + rateLabel(base, rate, p);
+  const mid = (hi + lo) / 2;
+  const fmt = (v) =>
+    Number(v.toPrecision(4)).toLocaleString("en-US", {
+      notation: v >= 10000 ? "compact" : "standard",
+      maximumSignificantDigits: 4,
+    });
+  const demandY = ordinate(assumed);
   box.innerHTML = `<div class="curveCaption"><span>Break-even curve</span><b></b></div>
-    <div class="surface"><svg viewBox="0 0 500 116" preserveAspectRatio="none" role="img" aria-label="Required conversion by price, from ${dollar(lo)} to ${dollar(hi)}">
-      <defs><linearGradient id="ink" x2="0" y2="1"><stop stop-color="#a6350c" stop-opacity=".44"/><stop offset="1" stop-color="#f47825" stop-opacity=".04"/></linearGradient></defs>
-      <path d="M0 13H500M0 44H500M0 76H500M0 107H500" stroke="#5e290a" stroke-opacity=".25" stroke-dasharray="3 4"/>
-      <polygon fill="url(#ink)" points="0,107 ${line} 500,107"/>
-      <polyline stroke="#40201c" stroke-width="3" fill="none" points="${line}"/>
-      <path d="M${x(proposal)} 6V107" stroke="#45231f" stroke-dasharray="4 3"/>
-    </svg><i class="original" title="Current price"></i><i class="selected"></i><i class="cursor" hidden></i></div>
-    <div class="curveCaption"><span>${dollar(lo)}</span><span>○ Current　● Proposed</span><span>${dollar(hi)}</span></div>`;
+  <div class="graph">
+    <div class="rates">${[1, 0.75, 0.5, 0.25, 0].map((k) => `<span>${fmt(k * ceiling)}%</span>`).join("")}</div>
+    <div class="surface"><svg viewBox="0 0 500 158" preserveAspectRatio="none" role="img" aria-label="Required conversion by price, from ${dollar(lo)} to ${dollar(hi)}">
+      <defs>
+        <linearGradient id="orangeInk" x2="0" y2="1"><stop stop-color="#fd9f5e" stop-opacity=".65"/><stop offset="1" stop-color="#ed5b16" stop-opacity=".08"/></linearGradient>
+        <pattern id="copper" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#ffad7a" stroke-width=".7" opacity=".48"/></pattern>
+      </defs>
+      <path d="M0 8H500M0 43.5H500M0 79H500M0 114.5H500M0 150H500" stroke="#fff" stroke-opacity=".18" stroke-dasharray="3 3"/>
+      <polygon points="0,150 ${line} 500,150" fill="url(#orangeInk)"/>
+      <polygon points="0,150 ${line} 500,150" fill="url(#copper)"/>
+      <polyline class="breakLine" stroke="#ffac70" stroke-width="3" vector-effect="non-scaling-stroke" pathLength="1" stroke-dasharray="1" fill="none" points="${line}"/>
+      <path d="M${x(proposal)} 8V150" stroke="#ffe9d7" stroke-dasharray="4 4"/>
+      ${forecast ? `<path stroke="#99eacb" stroke-width="1.8" stroke-dasharray="6 5" d="M0 ${demandY}H500"/>` : ""}
+    </svg>
+    <i class="original"></i><i class="selected"></i>${forecast ? '<i class="demand"></i>' : ""}<i class="cursor" hidden></i></div>
+    <div class="abscissa"><span>${dollar(lo)}</span><span>${dollar(mid)}</span><span>${dollar(hi)}</span></div>
+  </div>
+  <div class="key"><span>Current</span><span>Required</span>${forecast ? `<span>Expected ${assumed}%</span>` : ""}</div>
+  <div class="readout"></div>`;
   const surface = box.querySelector(".surface");
   const dot = box.querySelector(".cursor");
   const caption = box.querySelector("b");
-  function mark(el, p) {
-    el.style.left = x(p) / 5 + "%";
-    el.style.top = (y(p) * 100) / 116 + "%";
-    el.title = label(p);
+  const readout = box.querySelector(".readout");
+  function mark(el, p, r = breakEven(base, rate, p)) {
+    const point = {
+      left: x(p) / 5 + "%",
+      top: (ordinate(r) * 100) / 158 + "%",
+    };
+    Object.assign(el.style, point);
+    return point;
   }
-  mark(box.querySelector(".original"), base);
-  mark(box.querySelector(".selected"), proposal);
-  caption.textContent = label(proposal);
+  mark(surface.querySelector(".original"), base);
+  const selected = mark(surface.querySelector(".selected"), proposal);
+  const demand = forecast
+    ? mark(surface.querySelector(".demand"), proposal, assumed)
+    : null;
+  const frame = { selected, demand, gain: $(".delta")?.textContent };
+  drawQuote(previousCurve, frame);
+  previousCurve = frame;
+  function quote(p, testing) {
+    caption.textContent = label(p);
+    const revenue = revenueAt(p, assumed, traffic);
+    readout.textContent =
+      testing && revenue !== null
+        ? "At " +
+          assumed +
+          "% conversion, about " +
+          dollar(revenue) +
+          " per month."
+        : "Select a price on the line or edit the proposed price.";
+  }
+  quote(proposal, false);
   function priceAt(event) {
     const rect = surface.getBoundingClientRect();
     const t = Math.min(
@@ -204,11 +291,11 @@ function drawCurve() {
     const p = priceAt(e);
     dot.hidden = false;
     mark(dot, p);
-    caption.textContent = label(p);
+    quote(p, true);
   };
   surface.onpointerleave = () => {
     dot.hidden = true;
-    caption.textContent = label(proposal);
+    quote(proposal, false);
   };
   surface.onclick = (e) => {
     inputs.proposed.value = priceAt(e).toFixed(2);

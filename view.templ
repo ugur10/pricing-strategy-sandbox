@@ -22,8 +22,9 @@ templ answer(o Result) {
                     }
                 </div>
                 <p>{ o.Note }</p>
-                <div id="curve" title="Select a price on the curve or edit Proposed price"></div>
+
             </div>
+            <div id="curve"></div>
             if o.Forecast {
                 <div class="chart" data-direction={ o.Direction }>
                     <h2>New monthly revenue</h2>
