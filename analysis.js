@@ -122,6 +122,17 @@ ${points.map((q) => `<button type=button class=strip data-point="${q.price}">${m
 
 if (typeof module !== "undefined") module.exports.parse = parseTerm;
 
+// The hyperbola changes fastest near zero. Space samples geometrically
+// and include both reference prices exactly, retaining linear screen axes.
+function samplePrices(lo, hi, current, proposal) {
+  const prices = [lo, current, proposal, hi];
+  for (let i = 1; i < 250; i++) {
+    prices.push(lo * (hi / lo) ** (i / 250));
+  }
+  return prices.sort((a, b) => a - b);
+}
+if (typeof module !== "undefined") module.exports.samplePrices = samplePrices;
+
 function breakEven(current, rate, price) {
   return current > 0 &&
     current <= 1e6 &&
@@ -212,9 +223,9 @@ function drawCurve() {
   const at = (x) => lo + ((hi - lo) * x) / 500;
   const y = (price) => ordinate(breakEven(base, rate, price));
   const x = (price) => (500 * (price - lo)) / (hi - lo);
-  const line = Array.from({ length: 251 }, (_, i) =>
-    [i * 2, y(at(i * 2))].join(","),
-  ).join(" ");
+  const line = samplePrices(lo, hi, base, proposal)
+    .map((p) => [x(p), y(p)].join(","))
+    .join(" ");
   const dollar = (p) =>
     "$" +
     Number(p.toFixed(2)).toLocaleString("en-US", { maximumFractionDigits: 2 });

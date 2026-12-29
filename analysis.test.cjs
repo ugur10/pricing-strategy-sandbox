@@ -23,3 +23,6 @@ assert.equal(model.revenueAt(25, 4.5, 1000), 1125)
 assert.equal(model.revenueAt(25, 0, 500), 0)
 assert.equal(model.revenueAt(25, NaN, 500), null)
 assert.equal(model.revenueAt(25, 101, 500), null)
+const samples = model.samplePrices(0.5, 1100, 1, 1000);
+assert.ok(samples.includes(1) && samples.includes(1000));
+assert.ok(samples.every((v,i)=>!i || v >= samples[i-1] && v / samples[i-1] < 1.04));
