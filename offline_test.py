@@ -17,6 +17,16 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         expect(page.locator(".hero")).to_have_text("4%")
         expect(page.locator("#needed")).to_have_text("40")
+        surface = page.locator(".surface")
+        surface.hover()
+        expect(page.locator(".cursor")).to_be_visible()
+        expect(page.locator("[name=proposed]")).to_have_value("25")
+        price = surface.bounding_box()["width"] * .75
+        surface.click(position={"x":price, "y":30})
+        assert abs(float(page.locator("[name=proposed]").input_value())-32.50)<.15
+        expect(page.locator(".hero")).not_to_have_text("4%")
+        page.locator("[name=proposed]").fill("25")
+        expect(page.locator(".hero")).to_have_text("4%")
         page.locator("#save").click()
         expect(page.locator(".record")).to_have_count(1)
         page.locator("[name=proposed]").fill("40")

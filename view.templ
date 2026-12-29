@@ -22,6 +22,7 @@ templ answer(o Result) {
                     }
                 </div>
                 <p>{ o.Note }</p>
+                <div id="curve" title="Select a price on the curve or edit Proposed price"></div>
             </div>
             if o.Forecast {
                 <div class="chart" data-direction={ o.Direction }>
@@ -65,11 +66,11 @@ templ page(i Input) {
         <body>
             <main>
                 <header>
-                    <strong class="brand"><i aria-hidden="true"></i>Pricing Strategy Studio</strong>
+                    <strong class="brand"><svg viewBox="0 0 38 38" aria-hidden="true"><path d="M2 15V2H19L36 19L19 36L2 19Z" fill="#f86127"/><circle fill="#fff3e1" cx="10" cy="10" r="3.4"/><path d="M13 24L24 13M17 28L28 17" stroke="#522414" stroke-width="2"/></svg>Pricing Strategy Studio</strong>
                     <div class="tools enhanced" hidden><button id="reset">Load example</button><button id="print">Print</button></div>
                 </header>
                 <div class="title">
-                    <div><h1>Test a price change</h1><p>Compare new subscriptions at the same monthly traffic.</p></div>
+                    <div><h1>Test a price <em>change</em></h1><p>How far can conversion fall before revenue drops?</p></div>
                     <div class="tools enhanced" hidden><a href="#archive" id="count">Saved prices</a><button class="primary" id="save" disabled>Save scenario</button></div>
                 </div>
                 <a class="glance enhanced" href="#answer" hidden><b></b><span></span></a>

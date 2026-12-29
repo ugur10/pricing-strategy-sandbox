@@ -11,3 +11,6 @@ assert.equal(model.parse("1,000", "visitors"), 1000);
 assert.ok(Number.isNaN(model.parse("0.001", "proposed")));
 assert.equal(model.parse("0,01", "proposed"), 0.01);
 assert.ok(Number.isNaN(model.parse("1,00", "visitors")));
+assert.equal(model.breakEven(20, 5, 25), 4);
+assert.equal(model.breakEven(20, 5, 0), null);
+assert.equal(model.breakEven(30, 0, 10), 0);

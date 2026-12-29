@@ -121,3 +121,88 @@ ${points.map((q) => `<button type=button class=strip data-point="${q.price}">${m
 }
 
 if (typeof module !== "undefined") module.exports.parse = parseTerm;
+
+function breakEven(current, rate, price) {
+  return current > 0 &&
+    current <= 1e6 &&
+    rate >= 0 &&
+    rate <= 100 &&
+    price > 0 &&
+    price <= 1e6
+    ? (current * rate) / price
+    : null;
+}
+if (typeof module !== "undefined") module.exports.breakEven = breakEven;
+
+// A guide to the continuous rate, independent of the rounded signup count.
+function drawCurve() {
+  const box = document.querySelector("#curve");
+  if (!box) return;
+  const [base, rate, proposal] = ["current", "rate", "proposed"].map((k) =>
+    parseTerm(inputs[k].value, k),
+  );
+  if (breakEven(base, rate, proposal) === null) return;
+  const lo = Math.max(
+    0.01,
+    Math.floor(Math.min(base * 0.5, proposal * 0.9) * 100) / 100,
+  );
+  const hi = Math.min(
+    1e6,
+    Math.ceil(Math.max(base * 2, proposal * 1.1) * 100) / 100,
+  );
+  const ceiling = breakEven(base, rate, lo) || 1;
+  const at = (x) => lo + ((hi - lo) * x) / 500;
+  const y = (price) => 107 - (94 * breakEven(base, rate, price)) / ceiling;
+  const x = (price) => (500 * (price - lo)) / (hi - lo);
+  const line = Array.from({ length: 251 }, (_, i) =>
+    [i * 2, y(at(i * 2))].join(","),
+  ).join(" ");
+  const dollar = (p) =>
+    "$" +
+    Number(p.toFixed(2)).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const fmt = (r) =>
+    r > 0 && r < 0.0001 ? "<0.0001%" : Number(r.toPrecision(5)) + "%";
+  const label = (p) => dollar(p) + " at " + fmt(breakEven(base, rate, p));
+  box.innerHTML = `<div class="curveCaption"><span>Break-even curve</span><b></b></div>
+    <div class="surface"><svg viewBox="0 0 500 116" preserveAspectRatio="none" role="img" aria-label="Required conversion by price, from ${dollar(lo)} to ${dollar(hi)}">
+      <defs><linearGradient id="ink" x2="0" y2="1"><stop stop-color="#a6350c" stop-opacity=".44"/><stop offset="1" stop-color="#f47825" stop-opacity=".04"/></linearGradient></defs>
+      <path d="M0 13H500M0 44H500M0 76H500M0 107H500" stroke="#5e290a" stroke-opacity=".25" stroke-dasharray="3 4"/>
+      <polygon fill="url(#ink)" points="0,107 ${line} 500,107"/>
+      <polyline stroke="#40201c" stroke-width="3" fill="none" points="${line}"/>
+      <path d="M${x(proposal)} 6V107" stroke="#45231f" stroke-dasharray="4 3"/>
+    </svg><i class="original" title="Current price"></i><i class="selected"></i><i class="cursor" hidden></i></div>
+    <div class="curveCaption"><span>${dollar(lo)}</span><span>○ Current　● Proposed</span><span>${dollar(hi)}</span></div>`;
+  const surface = box.querySelector(".surface");
+  const dot = box.querySelector(".cursor");
+  const caption = box.querySelector("b");
+  function mark(el, p) {
+    el.style.left = x(p) / 5 + "%";
+    el.style.top = (y(p) * 100) / 116 + "%";
+    el.title = label(p);
+  }
+  mark(box.querySelector(".original"), base);
+  mark(box.querySelector(".selected"), proposal);
+  caption.textContent = label(proposal);
+  function priceAt(event) {
+    const rect = surface.getBoundingClientRect();
+    const t = Math.min(
+      1,
+      Math.max(0, (Math.floor(event.clientX) - rect.left) / rect.width),
+    );
+    return Math.round(at(500 * t) * 100) / 100;
+  }
+  surface.onpointermove = (e) => {
+    const p = priceAt(e);
+    dot.hidden = false;
+    mark(dot, p);
+    caption.textContent = label(p);
+  };
+  surface.onpointerleave = () => {
+    dot.hidden = true;
+    caption.textContent = label(proposal);
+  };
+  surface.onclick = (e) => {
+    inputs.proposed.value = priceAt(e).toFixed(2);
+    update();
+  };
+}
