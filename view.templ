@@ -86,6 +86,11 @@ templ page(i Input) {
                             @field("expected","Expected conversion","%",i.Expected)
                         </div>
                         <small>Leave expected conversion blank to find the break-even rate alone.</small>
+                        <div id="trials" hidden>
+                            <div class="trial-label"><b>Try a price</b><span>Break-even rate below</span></div>
+                            <div class="price-strip"></div>
+                            <div class="impact-now"><span>New revenue change</span><b class="outcome-now"></b></div>
+                        </div>
                         <div id="dial" class="enhanced" hidden>
                             <div class="row"><label for="scrub">Adjust expected conversion</label><output id="reading" for="scrub"></output></div>
                             <div class="track"><div id="tick" hidden></div><input type="range" min="0" max="10" step="0.01" id="scrub" value="4.5"/></div>

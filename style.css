@@ -219,3 +219,18 @@ form,.receipt,.chart{padding:17px}
   #answer[aria-busy=true]{opacity:.9}
   @media(max-width:520px){.readout{font-size:13px}}
 }
+
+#trials{margin:22px 0 6px}
+.trial-label,.impact-now{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:14px}
+.trial-label span{font-size:13px;color:var(--muted)}
+.price-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(67px,100%),1fr));gap:4px;margin:8px 0 12px}
+.price-strip button{padding:10px 2px 8px;border:1px solid #dcd0be;border-radius:8px;display:grid;gap:3px;min-width:0;overflow-wrap:anywhere;font-size:13px;font-weight:500}
+.price-strip strong{font-size:16px;font-weight:680;letter-spacing:-.04em}
+.price-strip button:hover{background:#ffe6cb}
+.price-strip button[aria-pressed=true]{background:#3a1f25;border-color:#3a1f25;color:#ffb778}
+.price-strip button[aria-pressed=true] strong{color:white}
+.price-strip button[aria-disabled=true]{opacity:.65;cursor:progress}
+.impact-now{border-block:1px dashed #cabbac;padding:10px 0}
+.outcome-now{font-size:18px;letter-spacing:-.035em;color:var(--green);overflow-wrap:anywhere}
+.impact-now[data-direction=loss] b{color:#a73418}
+@media print{#trials{display:none}}
