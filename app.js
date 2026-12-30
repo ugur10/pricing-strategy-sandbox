@@ -36,8 +36,36 @@ function updateScale(adjustMax=true){
   $('.ticks span:nth-child(2)').textContent=tick.hidden?'': 'Break-even '+(threshold>0&&threshold<0.0001?'<0.0001':Number(threshold.toFixed(4)))+'%'
   $('#limit').textContent=scrub.max+'%'
 }
+function updateTrials() {
+  const strip=$('.price-strip')
+  const delta=$('.delta')
+  const rows=Array.from(document.querySelectorAll('.ladderRow[data-price]'))
+  const returnFocus=strip.contains(document.activeElement)
+  strip.replaceChildren()
+  $('#trials').hidden=!delta||!rows.length
+  if($('#trials').hidden)return
+  $('.outcome-now').textContent=delta.textContent
+  $('.impact-now').dataset.direction=$('.chart').dataset.direction
+  for(const row of rows){
+    const trial=document.createElement('button')
+    trial.type='button'
+    trial.setAttribute('aria-pressed',row.getAttribute('aria-pressed'))
+    const [price,rate]=row.children
+    trial.append(price.cloneNode(true),rate.cloneNode(true))
+    trial.setAttribute('aria-label',price.textContent+' · Break-even conversion '+rate.textContent)
+    trial.onclick=()=>{
+      if(trial.getAttribute('aria-disabled')==='true')return
+      inputs.proposed.value=row.dataset.price
+      update()
+    }
+    strip.append(trial)
+  }
+  if(returnFocus)strip.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
+}
 function update(fromSlider=false){
   drawEconomics()
+  for(const choice of document.querySelectorAll('.price-strip button'))choice.setAttribute('aria-disabled','true')
+  $('.outcome-now').textContent='…'
   const id=++generation
   const data=state()
   const query=new URLSearchParams(data)
@@ -76,6 +104,7 @@ function update(fromSlider=false){
           inputs.proposed.focus({preventScroll:true})
         }
       }
+      updateTrials()
       const valid=!!$('.hero')
       $('#save').disabled=!valid
       $('#print').disabled=!valid
@@ -84,6 +113,7 @@ function update(fromSlider=false){
       status.textContent=!put('draft',data)?'Session only':same?'Example values':'Draft saved'
     }catch(err){
       if(id!==generation)return
+      $('#trials').hidden=true
       status.textContent='Calculation failed'
       $('#answer').removeAttribute('aria-busy')
       $('.glance b').textContent='Unavailable'

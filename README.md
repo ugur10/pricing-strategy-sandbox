@@ -2,7 +2,7 @@
 
 See how many signups you can lose after a price increase and still match today’s revenue.
 
-**[Try a price →](https://ugur10.github.io/pricing-strategy-studio/)** · [Offline ZIP](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.4.0/Pricing-Strategy-Studio.zip)
+**[Try a price →](https://ugur10.github.io/pricing-strategy-studio/)** · [Offline ZIP](https://github.com/ugur10/pricing-strategy-studio/releases/download/offline-1.5.0/Pricing-Strategy-Studio.zip)
 
 [![Dragging expected conversion below and above the 4% break-even point updates projected monthly revenue](docs/demo.gif)](https://ugur10.github.io/pricing-strategy-studio/)
 
