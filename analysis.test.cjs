@@ -36,3 +36,4 @@ assert.deepEqual(model.discounts(10), [0,5,10,15,20])
 assert.deepEqual(model.discounts(99), [0,89,94,99])
 assert.deepEqual(model.discounts(0), [0,5,10])
 assert.deepEqual(model.discounts(1.5), [0,1.5,6.5,11.5])
+assert.ok(model.discounts(10.1).includes(0.1));

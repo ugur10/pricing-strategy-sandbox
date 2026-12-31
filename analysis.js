@@ -37,7 +37,7 @@ function economics(
 if (typeof module !== "undefined") module.exports = economics;
 // Always include the full-price control and the active discount.
 function discounts(d) {
-  return [...new Set([0, d-10, d-5, d, d+5, d+10])]
+  return [...new Set([0, ...[-10,-5,0,5,10].map(step => step ? Number((d+step).toFixed(10)) : d)])]
     .filter(n => n >= 0 && n <= 99).sort((a,b) => a-b);
 }
 if (typeof module !== "undefined") module.exports.discounts = discounts;
@@ -47,6 +47,7 @@ function heatmap(points, calc, discount, price, money) {
   const cells = points.flatMap(q => rates.map(off => ({
     price:q.price, off, ...calc(q.price,off),
   })));
+  for (const cell of cells) if (Math.abs(cell.contribution) < .005) cell.contribution = 0;
   const sizes = cells.map(c => Math.abs(c.contribution));
   const peak = Math.max(...sizes), low = Math.min(...sizes);
   const short = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD",notation:"compact",maximumFractionDigits:1});
@@ -54,7 +55,7 @@ function heatmap(points, calc, discount, price, money) {
   const rate = n => Number(n.toFixed(4))+"%";
   const cell = q => {
     const shade = Math.round(12 + 85 * (Math.abs(q.contribution) - low) / (peak - low || 1));
-    const level = shade < 56 ? Math.min(40, shade) : Math.max(72, shade);
+    const level = !q.contribution ? 0 : shade < 56 ? Math.min(40, shade) : Math.max(72, shade);
     const caption = money(q.price)+" at "+rate(q.off)+" off · "+money(q.net)+" net · "+q.units.toFixed(1)+" signups · "+money(q.contribution)+" contribution";
     return '<button type="button" class="heat-cell '+(q.contribution<0?'loss':'')+'" data-off="'+q.off+'" data-point="'+q.price+'" aria-label="'+caption+'" aria-pressed="'+(q.price===price && q.off===discount)+'" style="--heat:'+level+'%;--text:'+(level>55?'white':'#140e12')+'">'+short.format(q.contribution)+'</button>';
   };
@@ -145,7 +146,8 @@ ${points.map((q) => `<button type=button class=strip data-point="${q.price}">${m
     const cell = event.target.closest(".heat-cell");
     if (cell) root.querySelector(".heat-caption").textContent = cell.getAttribute("aria-label");
   }
-  root.onfocusin = root.onpointerover = describe;
+  root.addEventListener("focusin", describe);
+  root.onpointerover = describe;
   root.onclick = (event) => {
     const b = event.target.closest("[data-point]");
     if (b) {
@@ -153,7 +155,15 @@ ${points.map((q) => `<button type=button class=strip data-point="${q.price}">${m
       if (experiment) root.querySelectorAll("input")[1].value = b.dataset.off;
       inputs.proposed.value = b.dataset.point;
       update();
-      if (experiment) root.querySelector('.heat-cell[aria-pressed="true"]')?.focus({preventScroll:true});
+      if (experiment) {
+        const target = root.querySelector('.heat-cell[aria-pressed="true"]');
+        if (!target) return;
+        const scroller = root.querySelector('.heat-scroll');
+        const labelWidth = scroller.querySelector("b").offsetWidth;
+        const offset = target.getBoundingClientRect().left - scroller.getBoundingClientRect().left;
+        scroller.scrollLeft += offset - (scroller.clientWidth + labelWidth - target.offsetWidth) / 2;
+        target.focus({preventScroll:true});
+      }
     }
   };
   return draw;

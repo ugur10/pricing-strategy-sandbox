@@ -21,6 +21,10 @@ with sync_playwright() as p:
         expect(page.locator('[name=proposed]')).to_have_value('30')
         expect(page.locator('#analysis input').nth(1)).to_have_value('15')
         expect(page.locator('.heat-cell[aria-pressed=true]')).to_be_focused()
+        expect(page.locator(".heat-caption")).to_have_text(page.locator(".heat-cell[aria-pressed=true]").get_attribute("aria-label"))
+        rect = page.locator('.heat-cell[aria-pressed=true]').bounding_box()
+        viewport = page.locator('.heat-scroll').bounding_box()
+        assert viewport['x'] <= rect['x'] and rect['x'] + rect['width'] <= viewport['x'] + viewport['width']
         page.locator('.heat-cell[data-point="30"][data-off="10"]').click()
         page.locator('[name=proposed]').fill('25')
         expect(page.locator('#needed')).to_have_text('40')
