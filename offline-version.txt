@@ -1,1 +1,1 @@
-offline-1.5.0
+offline-1.6.0

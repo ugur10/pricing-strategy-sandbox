@@ -31,3 +31,9 @@ assert.equal(model.conversionGap(3,4),"1 point below break-even");
 assert.equal(model.conversionGap(4,4),"At break-even");
 assert.equal(model.conversionGap(0.2,0.199999),"<0.0001 points above break-even");
 assert.equal(model.conversionGap(0.1+0.2,0.3),"At break-even");
+
+assert.deepEqual(model.discounts(10), [0,5,10,15,20])
+assert.deepEqual(model.discounts(99), [0,89,94,99])
+assert.deepEqual(model.discounts(0), [0,5,10])
+assert.deepEqual(model.discounts(1.5), [0,1.5,6.5,11.5])
+assert.ok(model.discounts(10.1).includes(0.1));

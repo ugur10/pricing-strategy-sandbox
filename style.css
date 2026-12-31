@@ -234,3 +234,17 @@ form,.receipt,.chart{padding:17px}
 .outcome-now{font-size:18px;letter-spacing:-.035em;color:var(--green);overflow-wrap:anywhere}
 .impact-now[data-direction=loss] b{color:#a73418}
 @media print{#trials{display:none}}
+
+.heat{margin:24px 0;padding:clamp(10px,2vw,22px);background:#faf6ef;color:#2b1f26;border:1px solid #e3d7c8;border-radius:14px}
+.heat h3{margin:0;font-size:22px;letter-spacing:-.04em}
+.heat-scroll{overflow:auto;padding:5px;scrollbar-width:thin}
+.heat-grid{display:grid;grid-template-columns:max-content repeat(var(--columns),minmax(76px,1fr));gap:4px;font-size:13px;font-variant-numeric:tabular-nums}
+.heat-grid b{padding:9px 4px;text-align:center;align-self:center}
+.heat-grid b:has(+button){position:sticky;left:0;background:#faf6ef;text-align:left;z-index:1}
+.heat-grid .heat-cell{display:block;min-width:0;background:color-mix(in srgb,#005942 var(--heat),#faf6ef);color:var(--text);font:inherit;font-weight:650;min-height:42px;border:none;border-radius:6px;padding:4px;letter-spacing:-.025em}
+.heat-grid .loss{background:color-mix(in srgb,#842335 var(--heat),#faf6ef)}
+.heat-cell[aria-pressed=true],.heat-cell:hover,.heat-cell:focus-visible{outline:2px solid #3e2129;outline-offset:1px;box-shadow:inset 0 0 0 2px white}
+.heat-cell:focus-visible{outline-color:#294bde}
+.heat-caption{min-height:2.8em;font-weight:600}
+@media(prefers-reduced-motion:no-preference){.heat-cell{transition:translate .16s}.heat-cell:hover{translate:0 -2px}}
+@media print{.heat{display:none}}

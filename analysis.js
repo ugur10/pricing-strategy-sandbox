@@ -35,6 +35,37 @@ function economics(
   };
 }
 if (typeof module !== "undefined") module.exports = economics;
+// Always include the full-price control and the active discount.
+function discounts(d) {
+  return [...new Set([0, ...[-10,-5,0,5,10].map(step => step ? Number((d+step).toFixed(10)) : d)])]
+    .filter(n => n >= 0 && n <= 99).sort((a,b) => a-b);
+}
+if (typeof module !== "undefined") module.exports.discounts = discounts;
+
+function heatmap(points, calc, discount, price, money) {
+  const rates = discounts(discount);
+  const cells = points.flatMap(q => rates.map(off => ({
+    price:q.price, off, ...calc(q.price,off),
+  })));
+  for (const cell of cells) if (Math.abs(cell.contribution) < .005) cell.contribution = 0;
+  const sizes = cells.map(c => Math.abs(c.contribution));
+  const peak = Math.max(...sizes), low = Math.min(...sizes);
+  const short = new Intl.NumberFormat("en-US", {style:"currency",currency:"USD",notation:"compact",maximumFractionDigits:1});
+  const best = cells.reduce((a,b) => b.contribution > a.contribution ? b : a);
+  const rate = n => Number(n.toFixed(4))+"%";
+  const cell = q => {
+    const shade = Math.round(12 + 85 * (Math.abs(q.contribution) - low) / (peak - low || 1));
+    const level = !q.contribution ? 0 : shade < 56 ? Math.min(40, shade) : Math.max(76, shade);
+    const caption = money(q.price)+" at "+rate(q.off)+" off · "+money(q.net)+" net · "+q.units.toFixed(1)+" signups · "+money(q.contribution)+" contribution";
+    return '<button type="button" class="heat-cell '+(q.contribution<0?'loss':'')+'" data-off="'+q.off+'" data-point="'+q.price+'" aria-label="'+caption+'" aria-pressed="'+(q.price===price && q.off===discount)+'" style="--heat:'+level+'%;--text:'+(level>55?'white':'#140e12')+'">'+(Math.abs(q.contribution)<1?money(q.contribution):short.format(q.contribution))+'</button>';
+  };
+  return '<section class="heat"><h3>Price × discount</h3><p>Monthly cohort contribution before acquisition. Green earns, red loses. Darker cells show larger amounts in this sample. Select a cell to try both assumptions.</p>'+
+    '<div class="heat-scroll" tabindex="0" aria-label="Price and discount experiments"><div class="heat-grid" style="--columns:'+rates.length+'"><b>List</b>'+
+    rates.map(r=>'<b>'+rate(r)+'</b>').join('')+
+    points.map((q,i)=>'<b>'+money(q.price)+'</b>'+cells.slice(i*rates.length,(i+1)*rates.length).map(cell).join('')).join('')+
+    '</div></div><p class="heat-caption" aria-live="polite">'+(best.contribution>0?'Best tested combination · '+money(best.price)+' at '+rate(best.off)+' off earns '+money(best.contribution)+'.':'No tested combination earns a positive contribution.')+'</p></section>';
+}
+
 function worksheet() {
   const root = $("#analysis");
   root.hidden = false;
@@ -104,17 +135,35 @@ function worksheet() {
       .join("")}</div>
 <p class=advice>${delta < 0 ? "Keep the list price. The discount costs" : "The discount adds"} ${money(Math.abs(delta))} in monthly cohort contribution before acquisition, with ${x.units.toFixed(1)} estimated signups. ${x.ltv !== null && x.ltv < a ? "Lifetime contribution falls short of acquisition cost. Revisit CAC before scaling." : ""}</p>
 <h3>First year per customer · after CAC</h3><p>Monthly ${money(monthly)} versus annual ${money(annual)}. ${annual > monthly ? "Annual" : "Monthly"} leads by ${money(Math.abs(annual - monthly))}. Annual replaces the monthly discount and assumes a full year of service. Monthly includes churn after each billing.</p>
+${heatmap(points, calc, d, p, money)}
 <h3>Price sensitivity</h3><p>${best.contribution <= 0 ? "No tested price generates positive contribution. Review costs." : "Test " + money(best.price) + " first. It leads this sample on monthly contribution."}</p>
 <small>List price and monthly contribution · choose a row to try it</small>
 ${points.map((q) => `<button type=button class=strip data-point="${q.price}">${money(q.price)}<span class="signed" aria-hidden="true"><span class="${q.contribution < 0 ? "negative" : "positive"}" style="width:${(50 * Math.abs(q.contribution)) / max}%"></span></span>${money(q.contribution)}</button>`).join("")}
 <small>Demand scales with net price relative to current price, capped at traffic. Gross margin excludes other variable costs. LTV divides monthly contribution by churn. Payback assumes continuous billing. Worksheet assumptions reset on reload.</small>`;
   }
   root.oninput = draw;
+  function describe(event) {
+    const cell = event.target.closest(".heat-cell");
+    if (cell) root.querySelector(".heat-caption").textContent = cell.getAttribute("aria-label");
+  }
+  root.addEventListener("focusin", describe);
+  root.onpointerover = describe;
   root.onclick = (event) => {
     const b = event.target.closest("[data-point]");
     if (b) {
+      const experiment = b.hasAttribute("data-off");
+      if (experiment) root.querySelectorAll("input")[1].value = b.dataset.off;
       inputs.proposed.value = b.dataset.point;
       update();
+      if (experiment) {
+        const target = root.querySelector('.heat-cell[aria-pressed="true"]');
+        if (!target) return;
+        const scroller = root.querySelector('.heat-scroll');
+        const labelWidth = scroller.querySelector("b").offsetWidth;
+        const offset = target.getBoundingClientRect().left - scroller.getBoundingClientRect().left;
+        scroller.scrollLeft += offset - (scroller.clientWidth + labelWidth - target.offsetWidth) / 2;
+        target.focus({preventScroll:true});
+      }
     }
   };
   return draw;
