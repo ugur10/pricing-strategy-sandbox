@@ -25,3 +25,5 @@ Open [localhost](http://127.0.0.1:8080). Run `make test` and `node analysis.test
 For offline use, extract the ZIP and open the HTML file. The hosted and offline editions store data separately.
 
 </details>
+
+[MIT License](LICENSE) · [Font notices](type.css)
