@@ -55,9 +55,9 @@ function heatmap(points, calc, discount, price, money) {
   const rate = n => Number(n.toFixed(4))+"%";
   const cell = q => {
     const shade = Math.round(12 + 85 * (Math.abs(q.contribution) - low) / (peak - low || 1));
-    const level = !q.contribution ? 0 : shade < 56 ? Math.min(40, shade) : Math.max(72, shade);
+    const level = !q.contribution ? 0 : shade < 56 ? Math.min(40, shade) : Math.max(76, shade);
     const caption = money(q.price)+" at "+rate(q.off)+" off · "+money(q.net)+" net · "+q.units.toFixed(1)+" signups · "+money(q.contribution)+" contribution";
-    return '<button type="button" class="heat-cell '+(q.contribution<0?'loss':'')+'" data-off="'+q.off+'" data-point="'+q.price+'" aria-label="'+caption+'" aria-pressed="'+(q.price===price && q.off===discount)+'" style="--heat:'+level+'%;--text:'+(level>55?'white':'#140e12')+'">'+short.format(q.contribution)+'</button>';
+    return '<button type="button" class="heat-cell '+(q.contribution<0?'loss':'')+'" data-off="'+q.off+'" data-point="'+q.price+'" aria-label="'+caption+'" aria-pressed="'+(q.price===price && q.off===discount)+'" style="--heat:'+level+'%;--text:'+(level>55?'white':'#140e12')+'">'+(Math.abs(q.contribution)<1?money(q.contribution):short.format(q.contribution))+'</button>';
   };
   return '<section class="heat"><h3>Price × discount</h3><p>Monthly cohort contribution before acquisition. Green earns, red loses. Darker cells show larger amounts in this sample. Select a cell to try both assumptions.</p>'+
     '<div class="heat-scroll" tabindex="0" aria-label="Price and discount experiments"><div class="heat-grid" style="--columns:'+rates.length+'"><b>List</b>'+
